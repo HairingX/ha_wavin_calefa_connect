@@ -1,0 +1,14 @@
+{
+  "domain": "wavin_calefa_connect",
+  "name": "Wavin Calefa Connect",
+  "codeowners": ["@HairingX"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/HairingX/ha_wavin_calefa_connect",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/HairingX/ha_wavin_calefa_connect/issues",
+  "loggers": ["event_connect", "modbus_event_connect", "pymodbus", "wavin_calefa_connect"],
+  "requirements": ["wavin_calefa_connect==0.0.1rc1", "modbus_event_connect==0.11.2"],
+  "version": "0.0.0"
+}

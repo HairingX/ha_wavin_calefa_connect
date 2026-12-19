@@ -1,0 +1,498 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Wavin Calefa II",
+        "description": "The Calefa serves Modbus TCP once a network cable is in the LAN port under its display.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "host": "The IP address or host name of the Calefa.",
+          "port": "The Modbus TCP port of the Calefa. Each unit has a port of its own, not 502.",
+          "unit_id": "The Modbus unit ID the Calefa answers to."
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "Change where the Calefa is reached. It must be the same unit.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "host": "The IP address or host name of the Calefa.",
+          "port": "The Modbus TCP port of the Calefa. Each unit has a port of its own, not 502.",
+          "unit_id": "The Modbus unit ID the Calefa answers to."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nothing answered at this address, port and unit ID.",
+      "unsupported_device": "The device that answered is not a supported Calefa.",
+      "no_serial_number": "The unit gave no serial number, so it cannot be told apart from others.",
+      "invalid_host": "Enter a host.",
+      "unknown": "Unexpected error; see the log."
+    },
+    "abort": {
+      "already_configured": "This unit is already configured.",
+      "reconfigure_successful": "The connection was changed.",
+      "wrong_device": "Another unit answers at this address. Add it as a new unit instead.",
+      "already_in_progress": "This unit is already being set up."
+    }
+  },
+  "device": {
+    "unit": {
+      "name": "Wavin Calefa II"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "system_warning": {
+        "name": "Warning"
+      },
+      "system_error": {
+        "name": "Error"
+      },
+      "dhw_low_energy": {
+        "name": "Low energy"
+      },
+      "dhw_temp_high": {
+        "name": "Temperature high"
+      },
+      "dhw_motor_failure": {
+        "name": "Motor failure"
+      },
+      "dhw_source_inlet_sensor_failure": {
+        "name": "District heating supply sensor failure"
+      },
+      "dhw_source_return_sensor_failure": {
+        "name": "District heating return sensor failure"
+      },
+      "dhw_sensor_failure": {
+        "name": "Hot water sensor failure"
+      },
+      "dhw_cold_water_sensor_failure": {
+        "name": "Cold water sensor failure"
+      },
+      "dhw_pressure_high": {
+        "name": "Pressure high"
+      },
+      "dhw_pressure_low": {
+        "name": "Pressure low"
+      },
+      "dhw_pressure_critical_low": {
+        "name": "Pressure critically low"
+      },
+      "dhw_flow_sensor_failure": {
+        "name": "Flow sensor failure"
+      },
+      "heating_active": {
+        "name": "Heating active"
+      },
+      "standby_enable": {
+        "name": "Standby"
+      },
+      "vacation_enable": {
+        "name": "Vacation"
+      },
+      "dhw_block_request": {
+        "name": "Block request"
+      },
+      "dhw_circulation_pump_present": {
+        "name": "Circulation pump fitted"
+      },
+      "dhw_exclude_from_vacation": {
+        "name": "Hot water excluded from vacation"
+      },
+      "dhw_exclude_from_standby": {
+        "name": "Hot water excluded from standby"
+      },
+      "return_limiter_priority": {
+        "name": "Return limiter priority"
+      }
+    },
+    "number": {
+      "room_temp_set": {
+        "name": "Room temperature setpoint"
+      },
+      "heat_curve_slope": {
+        "name": "Heat curve slope"
+      }
+    },
+    "sensor": {
+      "outdoor_temp": {
+        "name": "Outdoor temperature"
+      },
+      "outdoor_temp_filtered": {
+        "name": "Outdoor temperature, filtered"
+      },
+      "outdoor_temp_averaged": {
+        "name": "Outdoor temperature, averaged"
+      },
+      "location_name": {
+        "name": "Location name"
+      },
+      "dhw_temp": {
+        "name": "Hot water temperature"
+      },
+      "dhw_temp_set": {
+        "name": "Hot water setpoint"
+      },
+      "dhw_source_inlet_temp": {
+        "name": "District heating supply temperature"
+      },
+      "dhw_source_return_temp": {
+        "name": "Hot water exchanger primary return temperature"
+      },
+      "dhw_cold_water_temp": {
+        "name": "Cold water temperature"
+      },
+      "dhw_cold_water_flow": {
+        "name": "Cold water flow"
+      },
+      "dhw_valve_position": {
+        "name": "Hot water valve position"
+      },
+      "dhw_bypass_temp": {
+        "name": "Hot water bypass temperature"
+      },
+      "dhw_circulation_inlet_temp": {
+        "name": "Circulation inlet temperature"
+      },
+      "dhw_state": {
+        "name": "Hot water state code"
+      },
+      "dhw_blocking_source": {
+        "name": "Hot water blocking source code"
+      },
+      "dhw_boost_pump_state": {
+        "name": "Boost pump state code"
+      },
+      "dhw_regulator_phase": {
+        "name": "Hot water regulator phase code"
+      },
+      "dhw_access_level": {
+        "name": "Display access level"
+      },
+      "room_temp_target_active": {
+        "name": "Active room target temperature"
+      },
+      "room_temp_eco": {
+        "name": "Room temperature, eco"
+      },
+      "room_temp_comfort": {
+        "name": "Room temperature, comfort"
+      },
+      "room_temp_extra_comfort": {
+        "name": "Room temperature, extra comfort"
+      },
+      "heating_supply_temp": {
+        "name": "Heating supply temperature"
+      },
+      "heating_supply_temp_target": {
+        "name": "Heating supply target temperature"
+      },
+      "heating_exchanger_primary_return_temp": {
+        "name": "Heating exchanger primary return temperature"
+      },
+      "heating_pressure": {
+        "name": "Heating pressure"
+      },
+      "heating_valve_position": {
+        "name": "Heating valve opening"
+      },
+      "heating_offset": {
+        "name": "Heating offset"
+      },
+      "heat_curve_supply_min": {
+        "name": "Heat curve minimum supply temperature"
+      },
+      "heat_curve_supply_max": {
+        "name": "Heat curve maximum supply temperature"
+      },
+      "heating_regulator_p_gain": {
+        "name": "Heating regulator gain"
+      },
+      "heating_regulator_i_time": {
+        "name": "Heating regulator integration time"
+      },
+      "return_limiter_min_temp": {
+        "name": "Return limiter minimum temperature"
+      },
+      "return_limiter_max_temp": {
+        "name": "Return limiter maximum temperature"
+      },
+      "return_limiter_max_gain": {
+        "name": "Return limiter maximum gain"
+      },
+      "return_limiter_mode": {
+        "name": "Return limiter mode code"
+      },
+      "heating_pump_demand": {
+        "name": "Pump demand code"
+      },
+      "heating_pump_state": {
+        "name": "Pump state code"
+      },
+      "thermistor_t1_temp": {
+        "name": "Thermistor T1"
+      },
+      "thermistor_t2_temp": {
+        "name": "Thermistor T2"
+      },
+      "thermistor_t3_temp": {
+        "name": "Thermistor T3"
+      },
+      "thermistor_t4_temp": {
+        "name": "Thermistor T4"
+      },
+      "thermistor_t5_temp": {
+        "name": "Thermistor T5"
+      },
+      "thermistor_t6_temp": {
+        "name": "Thermistor T6"
+      },
+      "thermistor_t7_temp": {
+        "name": "Thermistor T7"
+      },
+      "modbus_mode": {
+        "name": "Modbus mode",
+        "state": {
+          "disabled": "Disabled",
+          "read_only": "Read only",
+          "read_write": "Read and write",
+          "write_with_password": "Write with password"
+        }
+      },
+      "dhw_mode": {
+        "name": "Hot water mode",
+        "state": {
+          "schedule": "Schedule",
+          "schedule_adaptive": "Adaptive schedule",
+          "eco": "Eco",
+          "comfort": "Comfort"
+        }
+      },
+      "dhw_circulation_state": {
+        "name": "Circulation",
+        "state": {
+          "none": "None",
+          "idle": "Idle",
+          "on": "On"
+        }
+      },
+      "dhw_boost_pump_mode": {
+        "name": "Boost pump mode",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "high": "High"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wavin Calefa Connect",
+        "description": "Map the unit, so that we can support a firmware or model we do not know yet.",
+        "menu_options": {
+          "map_unit": "Map the unit"
+        }
+      },
+      "map_start": {
+        "title": "Map the unit",
+        "description": "**{unit}**. {firmware} Make changes on this unit - its display - not on other devices in the house.\n\nMapping finds out what the unit's registers mean, with your help. First every address of the unit is scanned once, every discrete input, holding register and input register from 0 to 65535; that takes a few minutes. Then you write down what the unit's display shows, one value at a time, and the unit is read each time you save one. Or you make tests: you change one thing on the unit, and the guide shows which registers changed. A test reads the unit just before and just after the change, in a few seconds each. Nothing is written to the unit.\n\nWhen you finish, the mapping is saved with the unit. To send it to us, download the diagnostics and attach the file to a [mapping report]({report_url}).",
+        "data": {
+          "type_plate": "What does the unit's type plate say?"
+        },
+        "data_description": {
+          "type_plate": "Its name and model number, such as Calefa II DH unit V 40-40 H ITC. Leave it empty if you cannot read it."
+        },
+        "submit": "Scan"
+      },
+      "map_found": {
+        "title": "Scan done",
+        "description": "Mapping **{unit}**.\n\nRegisters found:\n\n{found}\n\nThe scan is saved. Now you can help in two ways: write down what the unit's display shows, value by value - the easiest - or make tests, each showing what one change on the unit does. Finish when you are done - you can send the mapping to us through the diagnostics.",
+        "menu_options": {
+          "map_reading": "Write what the display shows (easiest)",
+          "map_test": "Make a test",
+          "map_send": "Finish and save"
+        }
+      },
+      "map_reading": {
+        "title": "Write what the display shows",
+        "description": "Mapping **{unit}**.\n\n{saved}\n\nLook at this unit's display, and write one thing it shows right now, or what you just did. The unit is read when you press *Save*, so save straight away.\n\nLeave both fields empty and press *Save* to stop.",
+        "data": {
+          "what": "What is it?",
+          "value": "Value"
+        },
+        "data_description": {
+          "what": "Choose, or write your own, e.g. \"T5\" or \"I set comfort\".",
+          "value": "As the display shows it, e.g. 8 or 21.5. May be empty."
+        },
+        "submit": "Save"
+      },
+      "map_test": {
+        "title": "New test",
+        "description": "Mapping **{unit}**. Make changes on this unit - its display - not on other devices in the house.\n\n**Step 1 of 2: Choose what you will test.** Don't make the change yet - when you press *Start test*, the unit is read as it is now.",
+        "data": {
+          "suggestion": "What will you test?",
+          "change": "What do you change? (optional)"
+        },
+        "data_description": {
+          "change": "e.g. hot water setpoint 50 → 45 °C"
+        },
+        "submit": "Start test"
+      },
+      "map_change": {
+        "title": "Make the change",
+        "description": "**Step 2 of 2: Make the change now** on {unit}. Wait if the test needs it, then press *Scan*.",
+        "submit": "Scan"
+      },
+      "map_result": {
+        "title": "What changed",
+        "description": "Mapping **{unit}**.\n\n{result}\n\nWrite what each register is, as far as you can tell; \"?\" is fine, and an empty field is no comment.",
+        "data": {
+          "more": "The other registers"
+        },
+        "data_description": {
+          "more": "Write after each \"=\" what the register is; a line of its own belongs to the register above it. A register whose line you leave empty or delete stores nothing."
+        },
+        "submit": "Save comments"
+      },
+      "map_tested": {
+        "title": "What next?",
+        "description": "Mapping **{unit}**.\n\nSaved. Write what the display shows, make a test, look through all values, or finish.",
+        "menu_options": {
+          "map_reading": "Write what the display shows",
+          "map_test": "Make a test",
+          "map_values": "Show all values",
+          "map_send": "Finish and save"
+        }
+      },
+      "map_values": {
+        "title": "All values, page {page} of {pages}",
+        "description": "Mapping **{unit}**.\n\nAs the scans found them; nothing is read for this.\n\n{values}",
+        "menu_options": {
+          "map_values_previous": "Previous page",
+          "map_values_next": "Next page",
+          "map_values_back": "Back"
+        }
+      },
+      "map_send": {
+        "title": "Finish and save",
+        "description": "Mapping **{unit}**.\n\nAt the end we scan every address once more, to catch registers that only appeared during the tests. Last time it took {duration}.",
+        "submit": "Scan and save"
+      }
+    },
+    "progress": {
+      "reading": "Scanning {total} addresses. Closing this stops the scan; what is already saved stays saved."
+    },
+    "error": {
+      "read_failed": "The unit was busy or did not answer, so the scan stopped. Try again in a moment.",
+      "unknown": "Unexpected error; see the log.",
+      "describe_other": "Describe the test when you choose Other."
+    },
+    "abort": {
+      "not_loaded": "The unit is not set up right now. Try again once it is.",
+      "mapping_saved": "{summary} To send the mapping to us, download the diagnostics and attach the file to a [mapping report]({report_url}).",
+      "mapping_gone_test": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last test was not stored.",
+      "mapping_gone_reading": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last value was not stored.",
+      "mapping_gone_comments": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the comments on the last test were not stored.",
+      "mapping_gone_final": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last scan was not stored."
+    }
+  },
+  "selector": {
+    "mapping_label": {
+      "options": {
+        "unknown": "unknown",
+        "nothing_changed": "Nothing changed during the test. The function may be switched off by another setting. Switch it on, and test again.",
+        "changed": "{count} registers changed during the test.",
+        "found_space": "{space}: {answered} answered, {nonzero} not 0, {absent} absent",
+        "changed_one": "1 register changed during the test.",
+        "second_one": "1 second",
+        "second": "{count} seconds",
+        "minute_one": "1 minute",
+        "minute": "{count} minutes",
+        "test_one": "1 test",
+        "test": "{count} tests",
+        "changed_last_one": "1 register changed in the last scan",
+        "changed_last": "{count} registers changed in the last scan",
+        "done": "Done and saved: {tests}.",
+        "done_scanned": "Done and saved: {tests}; {changed}.",
+        "moment": "a moment",
+        "short_tap": "A hot water tap",
+        "short_mode": "The hot water mode",
+        "short_setting": "A setting",
+        "short_temperature": "A temperature sensor",
+        "short_alarm": "An alarm",
+        "short_other": "Other",
+        "space_input": "input register",
+        "spaces_input": "input registers",
+        "space_holding": "holding register",
+        "spaces_holding": "holding registers",
+        "space_discrete_input": "discrete input",
+        "spaces_discrete_input": "discrete inputs",
+        "reading_none": "Nothing is written down yet.",
+        "reading_saved": "Saved: {reading} ({count} so far).",
+        "reading_one": "1 value from the display",
+        "reading": "{count} values from the display",
+        "both": "{tests} and {readings}",
+        "firmware_known": "Firmware {firmware}: its registers are known.",
+        "firmware_unknown": "Firmware {firmware} is not known yet: the unit shows only the values every known firmware has, and this mapping is how you help us add the rest."
+      }
+    },
+    "mapping_suggestion": {
+      "options": {
+        "tap": "A hot water tap (open a hot tap for a minute)",
+        "mode": "The hot water mode (e.g. switch from eco to comfort)",
+        "setting": "A setting (set it to an unusual value, e.g. hot water setpoint 45 °C)",
+        "temperature": "A temperature sensor (hold it to something warm or cold)",
+        "alarm": "An alarm (e.g. reset one)",
+        "other": "Other (describe it yourself)"
+      }
+    },
+    "mapping_reading": {
+      "options": {
+        "outdoor": "Outdoor temperature",
+        "hot_water": "Hot water temperature",
+        "hot_water_setpoint": "Hot water setpoint",
+        "district_heating_supply": "District heating supply temperature",
+        "district_heating_return": "District heating return temperature",
+        "heating_supply": "Heating supply temperature",
+        "room_setpoint": "Room temperature setpoint",
+        "pressure": "Heating pressure",
+        "thermistor": "A thermistor (T1-T7)",
+        "mode": "Hot water mode"
+      }
+    }
+  },
+  "issues": {
+    "unknown_firmware": {
+      "title": "{name} runs firmware {firmware}, which is not known yet",
+      "description": "{name} reports firmware {firmware}. Its registers are not known yet, so it shows only the values every known firmware has.\n\nYou can help us support it: Settings > Devices & services > Wavin Calefa Connect > Configure > **Map the unit**. Then download the diagnostics and attach them to a [mapping report]({report_url}). Once a release knows your firmware, its values appear by themselves and this message goes away."
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "The Calefa at {host} does not answer."
+    },
+    "unsupported_device": {
+      "message": "The device is not a supported Calefa."
+    },
+    "wrong_device": {
+      "message": "Another unit answers at this address: serial number {found}, not {expected}. Reconfigure the entry."
+    },
+    "invalid_value": {
+      "message": "The Calefa cannot take the value {value}."
+    },
+    "write_refused": {
+      "message": "The Calefa did not accept the change."
+    }
+  }
+}

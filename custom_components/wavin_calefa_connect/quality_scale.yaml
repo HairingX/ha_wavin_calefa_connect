@@ -1,0 +1,98 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration registers no service actions.
+  appropriate-polling:
+    status: done
+    comment: >-
+      Each point is read at its own rate, and only what an enabled entity shows. Disabled polling
+      stops reading on a schedule; homeassistant.update_entity reads an entity at once.
+  brands:
+    status: done
+    comment: Wavin's logo, as wavin.com shows it, shipped in brand/, which Home Assistant serves for custom integrations.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: The integration registers no service actions.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: exempt
+    comment: The options hold no settings; they only map the unit.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: The library logs once when the unit stops answering and once when it answers again.
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: Modbus TCP on the unit has no credentials.
+  test-coverage: done
+
+  # Gold
+  devices:
+    status: done
+    comment: The unit is one device.
+  diagnostics: done
+  discovery-update-info:
+    status: todo
+    comment: There is no discovery yet.
+  discovery:
+    status: todo
+    comment: How the unit announces itself on the network, if it does, has not been measured.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: The entry is one unit, which is its only device.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: done
+    comment: A unit on a firmware whose registers are not known gets an issue asking to map it.
+  stale-devices:
+    status: exempt
+    comment: The entry is one unit, which is its only device.
+
+  # Platinum
+  async-dependency: done
+  inject-websession:
+    status: exempt
+    comment: The library speaks Modbus TCP, not HTTP.
+  strict-typing:
+    status: done
+    comment: pyright strict reports no errors; the libraries ship py.typed.

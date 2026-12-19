@@ -1,0 +1,300 @@
+"""What the entities show, when they are unavailable, and what they write."""
+
+from __future__ import annotations
+
+import dataclasses
+from typing import Any
+
+import pytest
+from homeassistant.components.number.const import ATTR_VALUE, SERVICE_SET_VALUE
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_UNIT_OF_MEASUREMENT,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    EntityCategory,
+)
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import MockConfigEntry
+from wavin_calefa_connect import DataValue, InvalidValueError, Point, PointKey, Quality
+from wavin_calefa_connect.testing import (
+    FakeClock,
+    FunctionCode,
+    SimulatedModbusDevice,
+    SimulatedModbusGateway,
+)
+
+from custom_components.wavin_calefa_connect.binary_sensor import BINARY_SENSORS
+from custom_components.wavin_calefa_connect.const import DOMAIN
+from custom_components.wavin_calefa_connect.data import CalefaData
+from custom_components.wavin_calefa_connect.entity import usable
+from custom_components.wavin_calefa_connect.number import NUMBERS, CalefaNumber
+from custom_components.wavin_calefa_connect.sensor import SENSORS, CalefaSensor
+
+from .conftest import DEVICE, UNIQUE_ID
+
+OUTDOOR = f"sensor.{DEVICE}_outdoor_temperature"
+ROOM_SETPOINT = f"number.{DEVICE}_room_temperature_setpoint"
+SLOPE = f"number.{DEVICE}_heat_curve_slope"
+
+
+def _state(hass: HomeAssistant, entity_id: str) -> str:
+    state = hass.states.get(entity_id)
+    assert state is not None, entity_id
+    return state.state
+
+
+def _entity_id(registry: er.EntityRegistry, platform: str, point: str) -> str:
+    entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{UNIQUE_ID}_{point}")
+    assert entity_id is not None, point
+    return entity_id
+
+
+async def _poll(hass: HomeAssistant, data: CalefaData, clock: FakeClock) -> None:
+    clock.advance(3600)
+    await data.client.poll()
+    await hass.async_block_till_done()
+
+
+def test_a_value_is_shown_when_the_library_says_its_quality_has_something_to_show(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def only_missing(self: Quality) -> bool:
+        return self is Quality.MISSING
+
+    monkeypatch.setattr(Quality, "shows_a_value", property(only_missing))
+    now = dt_util.utcnow()
+    assert usable(DataValue(None, Quality.MISSING, now))
+    assert not usable(DataValue(21.5, Quality.GOOD, now))
+    assert not usable(None)
+
+
+async def test_every_described_point_the_unit_has_is_an_entity_with_its_defaults(
+    hass: HomeAssistant, loaded: CalefaData, entity_registry: er.EntityRegistry
+) -> None:
+    for platform, descriptions in (
+        ("sensor", SENSORS),
+        ("binary_sensor", BINARY_SENSORS),
+        ("number", NUMBERS),
+    ):
+        for description in descriptions:
+            unique_id = f"{UNIQUE_ID}_{description.point}"
+            found = entity_registry.async_get_entity_id(platform, DOMAIN, unique_id)
+            assert (found is not None) is loaded.client.has(description.point), description.point
+            if found is None:
+                continue
+            entry = entity_registry.async_get(found)
+            assert entry is not None
+            assert entry.entity_category == description.entity_category, description.point
+            disabled = entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+            assert disabled is not description.entity_registry_enabled_default, description.point
+
+
+async def test_readings_carry_their_units(hass: HomeAssistant, loaded: CalefaData) -> None:
+    units = {
+        OUTDOOR: "°C",
+        f"sensor.{DEVICE}_heating_pressure": "bar",
+        f"sensor.{DEVICE}_cold_water_flow": "L/h",
+        f"sensor.{DEVICE}_hot_water_valve_position": "%",
+        ROOM_SETPOINT: "°C",
+    }
+    for entity_id, unit in units.items():
+        state = hass.states.get(entity_id)
+        assert state is not None, entity_id
+        assert state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) == unit, entity_id
+    slope = hass.states.get(SLOPE)
+    assert slope is not None and ATTR_UNIT_OF_MEASUREMENT not in slope.attributes
+
+
+async def test_a_temperature_shows_the_unit_s_value(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice, clock: FakeClock
+) -> None:
+    unit.input_registers[20] = 0x10000 - 125  # the word of -1.25 °C
+    await _poll(hass, loaded, clock)
+    assert _state(hass, OUTDOOR) == "-1.25"
+
+
+async def test_a_state_shows_by_its_name(
+    hass: HomeAssistant, loaded: CalefaData, entity_registry: er.EntityRegistry
+) -> None:
+    state = hass.states.get(_entity_id(entity_registry, "sensor", "dhw_mode"))
+    assert state is not None
+    assert state.state in state.attributes["options"]
+    assert state.state == str(state.state).lower() and not state.state.isdigit()
+
+
+async def test_no_reading_shows_as_unknown(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice, clock: FakeClock
+) -> None:
+    unit.input_registers[20] = 0x7FFF
+    await _poll(hass, loaded, clock)
+    assert _state(hass, OUTDOOR) == STATE_UNKNOWN
+
+
+async def test_a_value_of_no_kind_a_sensor_shows_is_unknown(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    description = next(each for each in SENSORS if each.point == PointKey.OUTDOOR_TEMP)
+    sensor = CalefaSensor(loaded, description)
+    monkeypatch.setattr(sensor, "_current", lambda: True)
+    getattr(sensor, "_show")()
+    assert sensor.native_value is None
+
+
+async def test_everything_is_unavailable_while_the_unit_does_not_answer(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    gateway: SimulatedModbusGateway,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+) -> None:
+    before = _state(hass, OUTDOOR)
+    gateway.link_down = True
+    await _poll(hass, loaded, clock)
+    assert _state(hass, OUTDOOR) == before, "one unanswered poll keeps the entities available"
+    await _poll(hass, loaded, clock)
+    await _poll(hass, loaded, clock)
+    assert _state(hass, OUTDOOR) == STATE_UNAVAILABLE
+    assert _state(hass, ROOM_SETPOINT) == STATE_UNAVAILABLE
+
+    gateway.link_down = False
+    unit.input_registers[20] = 2400
+    await _poll(hass, loaded, clock)
+    assert _state(hass, OUTDOOR) == "24.0"
+
+
+async def test_an_alarm_bit_is_a_problem_sensor(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    entity_id = _entity_id(entity_registry, "binary_sensor", "system_error")
+    assert _state(hass, entity_id) == "off"
+    unit.discrete_inputs[2] = 1
+    await _poll(hass, loaded, clock)
+    assert _state(hass, entity_id) == "on"
+    state = hass.states.get(entity_id)
+    assert state is not None and state.attributes["device_class"] == "problem"
+
+
+async def test_a_number_writes_its_value_and_offers_the_range_it_can_be_written_with(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice
+) -> None:
+    state = hass.states.get(ROOM_SETPOINT)
+    assert state is not None
+    assert (state.attributes["min"], state.attributes["max"], state.attributes["step"]) == (
+        10.0,
+        30.0,
+        0.01,
+    )
+    await hass.services.async_call(
+        "number",
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: ROOM_SETPOINT, ATTR_VALUE: 21.5},
+        blocking=True,
+    )
+    assert unit.holding_registers[7501] == 2150
+    assert _state(hass, ROOM_SETPOINT) == "21.5"
+
+
+async def test_the_heat_curve_slope_is_a_setting_written_in_tenths(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    entry = entity_registry.async_get(SLOPE)
+    assert entry is not None and entry.entity_category is EntityCategory.CONFIG
+    await hass.services.async_call(
+        "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: SLOPE, ATTR_VALUE: 0.8}, blocking=True
+    )
+    assert unit.holding_registers[7701] == 8
+    assert _state(hass, SLOPE) == "0.8"
+
+
+async def test_a_write_the_unit_refuses_is_reported(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice
+) -> None:
+    unit.faults[(FunctionCode.WRITE_SINGLE_REGISTER, 7501)] = 0x04
+    unit.faults[(FunctionCode.WRITE_MULTIPLE_REGISTERS, 7501)] = 0x04
+    with pytest.raises(HomeAssistantError) as raised:
+        await hass.services.async_call(
+            "number",
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: ROOM_SETPOINT, ATTR_VALUE: 21.5},
+            blocking=True,
+        )
+    assert raised.value.translation_key == "write_refused"
+
+
+async def test_a_value_the_point_cannot_take_is_a_validation_error(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def refuse(*_: object) -> bool:
+        raise InvalidValueError("simulated")
+
+    monkeypatch.setattr(loaded.client, "write", refuse)
+    with pytest.raises(ServiceValidationError) as raised:
+        await hass.services.async_call(
+            "number",
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: ROOM_SETPOINT, ATTR_VALUE: 21.5},
+            blocking=True,
+        )
+    assert raised.value.translation_key == "invalid_value"
+
+
+async def test_a_number_without_a_value_shows_none(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    number = CalefaNumber(loaded, NUMBERS[0])
+    monkeypatch.setattr(number, "_current", lambda: None)
+    getattr(number, "_show")()
+    assert number.native_value is None
+
+
+async def test_a_number_of_a_point_written_with_any_value_in_its_range_has_no_step_of_its_own(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    point = loaded.client.points[NUMBERS[0].point]
+    span = point.write_range()
+    assert span is not None
+
+    def any_value(self: Point[Any]) -> Any:
+        return dataclasses.replace(span, step=None)
+
+    monkeypatch.setattr(type(point), "write_range", any_value)
+    number = CalefaNumber(loaded, NUMBERS[0])
+    assert not hasattr(number, "_attr_native_step")
+
+
+async def test_a_number_of_a_point_without_a_range_to_write_is_refused(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_range(self: Point[Any]) -> None:
+        return None
+
+    point = NUMBERS[0].point
+    monkeypatch.setattr(type(loaded.client.points[point]), "write_range", no_range)
+    with pytest.raises(ValueError, match=str(point)):
+        CalefaNumber(loaded, NUMBERS[0])
+
+
+async def test_the_entities_of_points_the_unit_lacks_are_not_made(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    unit: SimulatedModbusDevice,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    del unit.holding_registers[7701]
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert entity_registry.async_get_entity_id("number", DOMAIN, f"{UNIQUE_ID}_heat_curve_slope") is None
+    assert entity_registry.async_get(ROOM_SETPOINT) is not None
+    await hass.config_entries.async_unload(config_entry.entry_id)

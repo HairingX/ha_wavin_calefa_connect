@@ -1,11 +1,223 @@
 # Wavin Calefa Connect for Home Assistant
 
-Home Assistant integration for the Wavin Calefa II district heating unit (controller DHW-212 V
-ITC), over Modbus TCP on your own network - no cloud. Built on the `wavin_calefa_connect` library.
+A Home Assistant integration for the **Wavin Calefa II** district heating unit (controller
+DHW-212 V ITC), over Modbus TCP on your own network - no cloud. Built on
+[wavin_calefa_connect](https://github.com/HairingX/wavin_calefa_connect).
 
-Status: in development.
+The unit becomes one device with its hot water and heating temperatures, flow, pressure, valve
+positions, states and alarms, and two settings: the room temperature and the heat curve slope.
 
-## Connecting the unit
+## What it is for
 
-Put a network cable in the LAN port under the Calefa's display. The unit then serves Modbus TCP,
-unit id 1, on a port of its own (not 502). Give the unit a fixed address in your router.
+- See the hot water, district heating and heating circuit temperatures in one place, with
+  history.
+- Follow the cold water flow, the heating pressure and the valve positions.
+- Be told when the unit reports a warning, an error or a fault of a sensor or a motor.
+- Change the room temperature and the heat curve slope from an automation or your phone.
+
+## Supported devices
+
+- **Wavin Calefa II with the controller DHW-212 V ITC**, reached through its own LAN port, on
+  firmware 2.6 and 2.12. Its registers have been read on firmware 2.6 and 2.12.
+- A unit on another firmware is set up all the same: it shows only the values every known
+  firmware has, and Settings > Repairs asks you to [map it](#map-the-unit).
+- Not supported: a Calefa reached through a Wavin Sentio controller, and the older Calefa
+  controller DHW-201.
+
+## Requirements
+
+- Home Assistant 2026.11.0 or newer.
+- A network cable in the LAN port under the Calefa's display. The unit then gets an address over
+  DHCP and serves Modbus TCP, unit ID `1`, on a port of its own - not `502`. Give it a fixed
+  address in your router.
+- The unit's Modbus TCP port. Wavin does not publish it. On the unit read so far it was between
+  10000 and 19999, found by scanning the unit's open ports, such as with
+  `nmap -p 10000-19999 <address>`, and it stayed the same across a firmware update.
+
+## Installation
+
+### With HACS
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=HairingX&repository=ha_wavin_calefa_connect&category=integration)
+
+1. Select the button to open this repository in [HACS](https://hacs.xyz). Or add it yourself: in
+   HACS, the three dots > **Custom repositories**, the repository
+   `https://github.com/HairingX/ha_wavin_calefa_connect` and the type **Integration**.
+2. Download **Wavin Calefa Connect**.
+3. Restart Home Assistant.
+
+HACS offers the releases; a pre-release only with **Show beta versions** switched on for the
+repository.
+
+### Manually
+
+1. Download `wavin_calefa_connect.zip` from the
+   [latest release](https://github.com/HairingX/ha_wavin_calefa_connect/releases/latest) - not
+   the source code, whose manifest carries no version.
+2. Unpack it into a new folder `custom_components/wavin_calefa_connect` in your Home Assistant
+   configuration.
+3. Restart Home Assistant.
+
+## Setup
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=wavin_calefa_connect)
+
+Select the button, or go to Settings > Devices & services > Add integration >
+**Wavin Calefa Connect**.
+
+| Field | |
+|---|---|
+| Host | The unit's IP address or host name. |
+| Port | The unit's Modbus TCP port (see Requirements). |
+| Unit ID | The Modbus unit ID; `1`. |
+
+The unit is recognised by its **serial number**, not its address. When it gets a new address or
+port, **reconfigure** the entry (Settings > Devices & services > Wavin Calefa Connect > the three
+dots > Reconfigure): every entity and its history stays. Reconfigure refuses an address where
+another unit answers.
+
+## What you get
+
+The device *Wavin Calefa II*, with its firmware and hardware version and serial number:
+
+- **Hot water**: its temperature and setpoint, the district heating supply and return
+  temperatures, the cold water temperature and flow, the valve position, the mode (schedule,
+  adaptive schedule, eco, comfort), and as diagnostics the bypass and circulation temperatures,
+  the circulation state and the boost pump mode.
+- **Heating**: the supply temperature and its target, the primary return temperature, the
+  pressure, the valve position, whether heating is active, and as diagnostics the offset, the
+  heat curve's minimum and maximum supply temperatures and the return limiter's temperatures.
+- **Room temperatures**: the active target, and as diagnostics the eco, comfort and extra comfort
+  temperatures.
+- **The outdoor temperature**; its filtered and averaged values are disabled by default.
+- **Settings**: the room temperature (10-30 °C) and the heat curve slope (0.1-4.0).
+- **Alarms**: the system's warning and error, low energy, hot water too hot, the hot water motor,
+  each temperature and flow sensor, and the pressure too high, too low or critically low.
+- Standby and vacation, and as diagnostics what hot water is excluded from.
+- Disabled by default: the thermistor inputs T1-T7, the regulator's settings, the Modbus mode,
+  the location name and codes the unit reports whose meanings are not known yet.
+
+Only what the unit's firmware is known to have is created. A value the unit no longer has is
+removed when the integration finds it gone.
+
+## How data is updated
+
+Home Assistant does not poll the entities. The integration reads the unit over Modbus and updates
+an entity when its value changes:
+
+- Each value is read on its own schedule: the system's warning and error most often, then
+  temperatures, flow and pressure, then settings, and the other alarms least often. Versions and
+  the serial number are read once, when the integration starts. When the warning or the error
+  changes, the alarms are read at once.
+- Only what an enabled entity shows is read. Enabling an entity starts reading its value.
+- A change made in Home Assistant is read back from the unit, so the entity shows what the unit
+  holds.
+- With **Enable polling for changes** turned off (the entry's three dots > System options),
+  nothing is read on a schedule. `homeassistant.update_entity` reads an entity at once, polling
+  on or off.
+
+What an entity shows:
+
+- A value the unit reports as "no reading" - a missing sensor - shows as *unknown*.
+- While the unit does not answer, every entity is *unavailable* - only once it has missed several
+  readings in a row, so a short network outage goes unnoticed. Meanwhile it is asked again, less
+  often the longer it stays silent: the entities are back soon after it answers.
+
+## Examples
+
+Be told when the unit reports an error:
+
+```yaml
+automation:
+  - alias: "District heating: error"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.wavin_calefa_ii_error   # your unit's Error sensor
+        to: "on"
+    actions:
+      - action: notify.notify
+        data:
+          message: "The Calefa reports an error. Check its display."
+```
+
+Lower the room temperature at night:
+
+```yaml
+automation:
+  - alias: "District heating: night"
+    triggers:
+      - trigger: time
+        at: "22:30:00"
+    actions:
+      - action: number.set_value
+        target:
+          entity_id: number.wavin_calefa_ii_room_temperature_setpoint   # your unit's Room temperature setpoint
+        data:
+          value: 19
+```
+
+## Map the unit
+
+Help us support a firmware or a model we do not know yet: Settings > Devices & services >
+Wavin Calefa Connect > Configure > **Map the unit**.
+
+1. The guide names the unit and its firmware, and asks what its type plate says, such as
+   "Calefa II DH unit V 40-40 H ITC"; leave it empty if you cannot read it. **Scan** then reads
+   every discrete input, holding register and input register from 0 to 65535 once, and says per
+   kind how many answered. That takes a few minutes. The scan is saved.
+2. **Write what the display shows (easiest)**: choose what a value is, such as the hot water
+   temperature, or write your own words, and the value as the display shows it. The unit is read
+   when you press **Save**, so save straight away. Leave both fields empty and press **Save** to
+   stop.
+3. **Make a test**: choose what you will change, press **Start test**, make the change on the
+   unit's display, and press **Scan**: the guide shows the registers that changed, and you can
+   write what each one is.
+4. **Show all values** pages through every register the scans found. **Finish and save** scans
+   every address once more, to catch registers that appeared during the tests.
+
+Nothing is written to the unit. The mapping is saved with the unit; nothing is sent anywhere. To
+send it to us, download the diagnostics and attach the file to a
+[mapping report](https://github.com/HairingX/ha_wavin_calefa_connect/issues/new?template=mapping.yml).
+The latest three mappings of a unit are kept, each with up to 30 tests and 100 values from the
+display, and are deleted with the integration. A mapping holds the unit's model, firmware and
+every value the scans read; never the unit's address, serial number or location name.
+
+## Troubleshooting
+
+- **"Nothing answered at this address, port and unit ID."** Check the network cable in the LAN
+  port, the unit's current address, and its port (see Requirements).
+- **The unit got a new address.** Reconfigure the entry (see Setup).
+- **"The Calefa did not accept the change."** The unit refused the write, or did not answer it.
+  Please open an issue with the diagnostics, which hold the latest writes (see Known limits).
+- **A value is missing or looks wrong.** [Map the unit](#map-the-unit) and send us the result.
+- Anything else: download the diagnostics and a debug log (below) and open an issue.
+
+## Diagnostics and debug logging
+
+- **Download diagnostics** from the integration's menu: the integration's and its libraries'
+  versions; the unit's model and firmware; every value the unit reports, with its quality, its raw
+  registers, how certain it is, when it was read and how many reads of it have failed in a row;
+  under `writes`, the latest writes of each setting; how the link answers; and under `mappings`
+  the unit's mappings. The address, serial number and location name are left out.
+- **Enable debug logging** from the same menu to log the integration and the libraries it uses.
+
+## Known limits
+
+- Wavin publishes no register map for the Calefa II. What each value means is known from
+  readings of real units, and some only from reports; the codes whose meanings are not known yet
+  are shown as numbers.
+- Which alarm carries each fault code the display shows is not known yet.
+- Changing the room temperature and the heat curve slope over Modbus TCP has not been tried on
+  a unit yet; that the unit takes them is known from a report over its RS-485 port.
+- The hot water setpoint is shown, not changed.
+
+## Removing the integration
+
+Settings > Devices & services > Wavin Calefa Connect > the three dots > Delete. Uninstall it in
+HACS, or delete `custom_components/wavin_calefa_connect`, and restart Home Assistant. The unit's
+mappings are deleted with the entry.
+
+## Disclaimer
+
+Provided "as is", without warranty of any kind. This project is not affiliated with or endorsed
+by Wavin.
