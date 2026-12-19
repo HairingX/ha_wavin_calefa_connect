@@ -1,0 +1,47 @@
+name: Mapping
+description: The mapping of your unit, made and finished with Configure > Map the unit.
+labels: ["mapping"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thank you for mapping your unit. Each step of the mapping is in the diagnostics, under
+        "mappings": what you read off the type plate, each value you wrote down from the display,
+        each test, and which registers changed. The unit's address, its serial number and its
+        location's name are never in them. Danish is fine.
+  - type: input
+    id: model
+    attributes:
+      label: Your unit
+      description: >-
+        "Model" and "Model no." from the type plate on the unit, such as "Calefa II DH unit V 40-40
+        H ITC, 3092860". Not the serial number.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the Calefa
+      description: >-
+        As the unit says, if you know it, such as "2.12". The diagnostics hold it too.
+  - type: input
+    id: integration_version
+    attributes:
+      label: Version of Wavin Calefa Connect
+      description: Settings > Devices & services > Wavin Calefa Connect.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Settings > Devices & services > Wavin Calefa Connect > the three dots > Download
+        diagnostics. Attach the file here.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: A step you are unsure of, or something the display showed that the steps do not say.

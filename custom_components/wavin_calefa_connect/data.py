@@ -1,0 +1,40 @@
+"""The client behind a config entry, and how one is made."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+
+from homeassistant.config_entries import ConfigEntry
+
+from wavin_calefa_connect import Client, Key, create_client
+
+type CalefaConfigEntry = ConfigEntry[CalefaData]
+
+
+@dataclass
+class CalefaData:
+    """What a loaded config entry holds."""
+
+    client: Client
+    serial_number: str
+    """The unit's serial number, which is also the config entry's unique id."""
+    poller: asyncio.Task[None] | None = field(default=None, repr=False)
+    unique_ids: set[str] = field(default_factory=set[str])
+    """The unique id of every entity built for the entry, disabled ones included."""
+
+
+def new_client(host: str, port: int, unit_id: int) -> Client:
+    """A client for the unit at `host`, not yet connected."""
+    return create_client(host=host, port=port, unit_id=unit_id)
+
+
+def value[T](client: Client, key: Key[T]) -> T | None:
+    """The current value of `key`: None when it was never read or holds no reading."""
+    current = client.value(key)
+    return current.value if current is not None else None
+
+
+def entry_title(client: Client) -> str:
+    """What the entry is called: the product, such as "Wavin Calefa II"."""
+    return f"{client.model.manufacturer} {client.model.name}"

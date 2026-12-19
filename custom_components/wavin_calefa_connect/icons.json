@@ -1,0 +1,38 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "heating_active": { "default": "mdi:radiator" },
+      "standby_enable": { "default": "mdi:power-sleep" },
+      "vacation_enable": { "default": "mdi:airplane" },
+      "dhw_block_request": { "default": "mdi:water-off" },
+      "dhw_circulation_pump_present": { "default": "mdi:pump" }
+    },
+    "number": {
+      "room_temp_set": { "default": "mdi:home-thermometer" },
+      "heat_curve_slope": { "default": "mdi:chart-bell-curve-cumulative" }
+    },
+    "sensor": {
+      "dhw_mode": {
+        "default": "mdi:water-boiler",
+        "state": {
+          "schedule": "mdi:calendar-clock",
+          "schedule_adaptive": "mdi:calendar-sync",
+          "eco": "mdi:leaf",
+          "comfort": "mdi:sofa"
+        }
+      },
+      "dhw_circulation_state": { "default": "mdi:sync" },
+      "dhw_boost_pump_mode": { "default": "mdi:pump" },
+      "modbus_mode": { "default": "mdi:lan" },
+      "location_name": { "default": "mdi:map-marker" },
+      "dhw_temp": { "default": "mdi:water-thermometer" },
+      "dhw_temp_set": { "default": "mdi:water-thermometer-outline" },
+      "dhw_cold_water_temp": { "default": "mdi:water-thermometer-outline" },
+      "dhw_valve_position": { "default": "mdi:valve" },
+      "heating_valve_position": { "default": "mdi:valve" },
+      "room_temp_target_active": { "default": "mdi:home-thermometer" },
+      "heating_supply_temp": { "default": "mdi:radiator" },
+      "heating_supply_temp_target": { "default": "mdi:radiator" }
+    }
+  }
+}

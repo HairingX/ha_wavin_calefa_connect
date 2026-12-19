@@ -1,0 +1,179 @@
+"""The Wavin Calefa Connect integration."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any
+
+from homeassistant.const import CONF_HOST, CONF_PORT, Platform
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
+
+from wavin_calefa_connect import (
+    CannotConnectError,
+    Client,
+    Key,
+    PointKey,
+    UnsupportedDeviceError,
+    firmware_known,
+    firmware_version,
+    serial_number,
+)
+
+from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL, UNKNOWN_FIRMWARE_ISSUE
+from .data import CalefaConfigEntry, CalefaData, new_client, value
+from .mapping import remove_mappings
+
+_LOGGER = logging.getLogger(__name__)
+
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bool:
+    """Connect to the unit, create its entities and start reading it."""
+    host: str = entry.data[CONF_HOST]
+    client = new_client(host, entry.data[CONF_PORT], entry.data[CONF_UNIT_ID])
+    try:
+        await client.connect()
+    except CannotConnectError as err:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="cannot_connect",
+            translation_placeholders={"host": host},
+        ) from err
+    except UnsupportedDeviceError as err:
+        raise ConfigEntryError(
+            translation_domain=DOMAIN, translation_key="unsupported_device"
+        ) from err
+
+    try:
+        found = serial_number(client)
+        if found is None or found != entry.unique_id:
+            # Another unit now answers at this address; its entities would take over the
+            # configured one's.
+            raise ConfigEntryError(
+                translation_domain=DOMAIN,
+                translation_key="wrong_device",
+                translation_placeholders={
+                    "expected": str(entry.unique_id),
+                    "found": found or "-",
+                },
+            )
+        entry.runtime_data = CalefaData(client=client, serial_number=found)
+        _register_the_unit(hass, entry, entry.runtime_data)
+        _ask_to_map_an_unknown_firmware(hass, entry, client)
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        _remove_lost_entities(hass, entry)
+    except BaseException:
+        await client.disconnect()
+        raise
+
+    _reload_when_the_points_change(hass, entry)
+    # With polling disabled in the entry's system options, only what is asked for is read:
+    # homeassistant.update_entity, and the read-back of a write. Changing it reloads the entry.
+    client.set_scheduled_polling(not entry.pref_disable_polling)
+    # Polling starts once the entities have subscribed: the client reads what is wanted.
+    entry.runtime_data.poller = entry.async_create_background_task(
+        hass, client.run(), f"{DOMAIN} poll {entry.title}"
+    )
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bool:
+    """Stop reading the unit and let go of it."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    data = entry.runtime_data
+    if data.poller is not None:
+        # Stopped before the disconnect, so no read runs against a closing connection.
+        data.poller.cancel()
+        await asyncio.wait([data.poller])
+    await data.client.disconnect()
+    return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
+    """Remove the unit's stored mappings with its entry."""
+    await remove_mappings(hass, entry.entry_id)
+
+
+def unit_identifier(data: CalefaData) -> tuple[str, str]:
+    """The identifier of the unit's device."""
+    return (DOMAIN, data.serial_number)
+
+
+@callback
+def _register_the_unit(hass: HomeAssistant, entry: CalefaConfigEntry, data: CalefaData) -> None:
+    """Register the unit as a device, with the firmware and hardware it reports now."""
+    client = data.client
+    hardware = value(client, PointKey.HARDWARE_MAJOR)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={unit_identifier(data)},
+        manufacturer=client.model.manufacturer,
+        model=client.model.name,
+        translation_key="unit",
+        serial_number=data.serial_number,
+        sw_version=firmware_version(client),
+        hw_version=str(hardware) if hardware is not None else None,
+    )
+
+
+@callback
+def _ask_to_map_an_unknown_firmware(
+    hass: HomeAssistant, entry: CalefaConfigEntry, client: Client
+) -> None:
+    """For a unit on a firmware whose registers are not known, raise an issue asking its owner to
+    map it; for any other, remove it, so that it goes once a release knows the firmware.
+
+    It is not removed when the entry unloads, which would forget that the user ignored it; Home
+    Assistant removes it with the entry.
+    """
+    issue_id = f"{UNKNOWN_FIRMWARE_ISSUE}_{entry.entry_id}"
+    if firmware_known(client):
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue_id,
+        config_entry_id=entry.entry_id,
+        is_fixable=False,
+        learn_more_url=MAPPING_REPORT_URL,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=UNKNOWN_FIRMWARE_ISSUE,
+        translation_placeholders={
+            "name": entry.title,
+            "firmware": firmware_version(client) or "-",
+            "report_url": MAPPING_REPORT_URL,
+        },
+    )
+
+
+@callback
+def _remove_lost_entities(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
+    """Remove the entities of points the unit no longer has, such as after a firmware update."""
+    registry = er.async_get(hass)
+    built = entry.runtime_data.unique_ids
+    for found in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if found.unique_id not in built:
+            registry.async_remove(found.entity_id)
+
+
+def _reload_when_the_points_change(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
+    """Reload the entry when the unit gains or loses points, as a firmware update can make it."""
+    reloading = False
+
+    @callback
+    def points_changed(gained: frozenset[Key[Any]], lost: frozenset[Key[Any]]) -> None:
+        nonlocal reloading
+        if not reloading:
+            reloading = True
+            _LOGGER.info("The points of %s have changed; reloading it", entry.title)
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    entry.async_on_unload(entry.runtime_data.client.subscribe_points(points_changed))

@@ -1,0 +1,498 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Opsæt Wavin Calefa II",
+        "description": "Calefaen svarer på Modbus TCP, når der sidder et netværkskabel i LAN-porten under dens display.",
+        "data": {
+          "host": "Vært",
+          "port": "Port",
+          "unit_id": "Unit-ID"
+        },
+        "data_description": {
+          "host": "Calefaens IP-adresse eller værtsnavn.",
+          "port": "Calefaens Modbus TCP-port. Hver enhed har sin egen port, ikke 502.",
+          "unit_id": "Det Modbus unit-ID, Calefaen svarer på."
+        }
+      },
+      "reconfigure": {
+        "title": "Skift forbindelse",
+        "description": "Skift hvor Calefaen nås. Det skal være den samme enhed.",
+        "data": {
+          "host": "Vært",
+          "port": "Port",
+          "unit_id": "Unit-ID"
+        },
+        "data_description": {
+          "host": "Calefaens IP-adresse eller værtsnavn.",
+          "port": "Calefaens Modbus TCP-port. Hver enhed har sin egen port, ikke 502.",
+          "unit_id": "Det Modbus unit-ID, Calefaen svarer på."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Intet svarede på denne adresse, port og unit-ID.",
+      "unsupported_device": "Enheden, der svarede, er ikke en understøttet Calefa.",
+      "no_serial_number": "Enheden gav intet serienummer, så den kan ikke skelnes fra andre.",
+      "invalid_host": "Angiv en vært.",
+      "unknown": "Uventet fejl; se loggen."
+    },
+    "abort": {
+      "already_configured": "Denne enhed er allerede sat op.",
+      "reconfigure_successful": "Forbindelsen blev ændret.",
+      "wrong_device": "En anden enhed svarer på denne adresse. Tilføj den som en ny enhed i stedet.",
+      "already_in_progress": "Denne enhed er allerede ved at blive sat op."
+    }
+  },
+  "device": {
+    "unit": {
+      "name": "Wavin Calefa II"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "system_warning": {
+        "name": "Advarsel"
+      },
+      "system_error": {
+        "name": "Fejl"
+      },
+      "dhw_low_energy": {
+        "name": "Lav energi"
+      },
+      "dhw_temp_high": {
+        "name": "Temperatur for høj"
+      },
+      "dhw_motor_failure": {
+        "name": "Motorfejl"
+      },
+      "dhw_source_inlet_sensor_failure": {
+        "name": "Fejl på fjernvarmens fremløbsføler"
+      },
+      "dhw_source_return_sensor_failure": {
+        "name": "Fejl på fjernvarmens returføler"
+      },
+      "dhw_sensor_failure": {
+        "name": "Fejl på varmtvandsføler"
+      },
+      "dhw_cold_water_sensor_failure": {
+        "name": "Fejl på koldtvandsføler"
+      },
+      "dhw_pressure_high": {
+        "name": "Tryk for højt"
+      },
+      "dhw_pressure_low": {
+        "name": "Tryk for lavt"
+      },
+      "dhw_pressure_critical_low": {
+        "name": "Tryk kritisk lavt"
+      },
+      "dhw_flow_sensor_failure": {
+        "name": "Fejl på flowføler"
+      },
+      "heating_active": {
+        "name": "Varme aktiv"
+      },
+      "standby_enable": {
+        "name": "Standby"
+      },
+      "vacation_enable": {
+        "name": "Ferie"
+      },
+      "dhw_block_request": {
+        "name": "Blokeringsanmodning"
+      },
+      "dhw_circulation_pump_present": {
+        "name": "Cirkulationspumpe monteret"
+      },
+      "dhw_exclude_from_vacation": {
+        "name": "Varmt vand undtaget ferie"
+      },
+      "dhw_exclude_from_standby": {
+        "name": "Varmt vand undtaget standby"
+      },
+      "return_limiter_priority": {
+        "name": "Returbegrænserens prioritet"
+      }
+    },
+    "number": {
+      "room_temp_set": {
+        "name": "Rumtemperatur, setpunkt"
+      },
+      "heat_curve_slope": {
+        "name": "Varmekurvens hældning"
+      }
+    },
+    "sensor": {
+      "outdoor_temp": {
+        "name": "Udetemperatur"
+      },
+      "outdoor_temp_filtered": {
+        "name": "Udetemperatur, filtreret"
+      },
+      "outdoor_temp_averaged": {
+        "name": "Udetemperatur, gennemsnit"
+      },
+      "location_name": {
+        "name": "Lokationsnavn"
+      },
+      "dhw_temp": {
+        "name": "Varmtvandstemperatur"
+      },
+      "dhw_temp_set": {
+        "name": "Varmtvandssetpunkt"
+      },
+      "dhw_source_inlet_temp": {
+        "name": "Fjernvarmens fremløbstemperatur"
+      },
+      "dhw_source_return_temp": {
+        "name": "Varmtvandsvekslerens primære returtemperatur"
+      },
+      "dhw_cold_water_temp": {
+        "name": "Koldtvandstemperatur"
+      },
+      "dhw_cold_water_flow": {
+        "name": "Koldtvandsflow"
+      },
+      "dhw_valve_position": {
+        "name": "Varmtvandsventilens position"
+      },
+      "dhw_bypass_temp": {
+        "name": "Varmt vand, bypasstemperatur"
+      },
+      "dhw_circulation_inlet_temp": {
+        "name": "Cirkulationens indløbstemperatur"
+      },
+      "dhw_state": {
+        "name": "Varmtvandstilstand, kode"
+      },
+      "dhw_blocking_source": {
+        "name": "Varmtvandsblokering, kode"
+      },
+      "dhw_boost_pump_state": {
+        "name": "Boosterpumpetilstand, kode"
+      },
+      "dhw_regulator_phase": {
+        "name": "Varmtvandsregulatorens fase, kode"
+      },
+      "dhw_access_level": {
+        "name": "Displayets adgangsniveau"
+      },
+      "room_temp_target_active": {
+        "name": "Aktiv rumtemperatur, mål"
+      },
+      "room_temp_eco": {
+        "name": "Rumtemperatur, eco"
+      },
+      "room_temp_comfort": {
+        "name": "Rumtemperatur, komfort"
+      },
+      "room_temp_extra_comfort": {
+        "name": "Rumtemperatur, ekstra komfort"
+      },
+      "heating_supply_temp": {
+        "name": "Varmens fremløbstemperatur"
+      },
+      "heating_supply_temp_target": {
+        "name": "Varmens fremløbstemperatur, mål"
+      },
+      "heating_exchanger_primary_return_temp": {
+        "name": "Varmevekslerens primære returtemperatur"
+      },
+      "heating_pressure": {
+        "name": "Varmetryk"
+      },
+      "heating_valve_position": {
+        "name": "Varmeventilens åbning"
+      },
+      "heating_offset": {
+        "name": "Varmeforskydning"
+      },
+      "heat_curve_supply_min": {
+        "name": "Varmekurve, mindste fremløbstemperatur"
+      },
+      "heat_curve_supply_max": {
+        "name": "Varmekurve, største fremløbstemperatur"
+      },
+      "heating_regulator_p_gain": {
+        "name": "Varmeregulatorens forstærkning"
+      },
+      "heating_regulator_i_time": {
+        "name": "Varmeregulatorens integrationstid"
+      },
+      "return_limiter_min_temp": {
+        "name": "Returbegrænser, mindste temperatur"
+      },
+      "return_limiter_max_temp": {
+        "name": "Returbegrænser, største temperatur"
+      },
+      "return_limiter_max_gain": {
+        "name": "Returbegrænser, største forstærkning"
+      },
+      "return_limiter_mode": {
+        "name": "Returbegrænser, tilstandskode"
+      },
+      "heating_pump_demand": {
+        "name": "Pumpebehov, kode"
+      },
+      "heating_pump_state": {
+        "name": "Pumpetilstand, kode"
+      },
+      "thermistor_t1_temp": {
+        "name": "Termistor T1"
+      },
+      "thermistor_t2_temp": {
+        "name": "Termistor T2"
+      },
+      "thermistor_t3_temp": {
+        "name": "Termistor T3"
+      },
+      "thermistor_t4_temp": {
+        "name": "Termistor T4"
+      },
+      "thermistor_t5_temp": {
+        "name": "Termistor T5"
+      },
+      "thermistor_t6_temp": {
+        "name": "Termistor T6"
+      },
+      "thermistor_t7_temp": {
+        "name": "Termistor T7"
+      },
+      "modbus_mode": {
+        "name": "Modbus-tilstand",
+        "state": {
+          "disabled": "Slået fra",
+          "read_only": "Kun læsning",
+          "read_write": "Læsning og skrivning",
+          "write_with_password": "Skrivning med adgangskode"
+        }
+      },
+      "dhw_mode": {
+        "name": "Varmtvandstilstand",
+        "state": {
+          "schedule": "Tidsplan",
+          "schedule_adaptive": "Adaptiv tidsplan",
+          "eco": "Eco",
+          "comfort": "Komfort"
+        }
+      },
+      "dhw_circulation_state": {
+        "name": "Cirkulation",
+        "state": {
+          "none": "Ingen",
+          "idle": "Inaktiv",
+          "on": "Tændt"
+        }
+      },
+      "dhw_boost_pump_mode": {
+        "name": "Boosterpumpetilstand",
+        "state": {
+          "off": "Slukket",
+          "low": "Lav",
+          "high": "Høj"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wavin Calefa Connect",
+        "description": "Kortlæg anlægget, så vi kan understøtte en firmware eller model, vi ikke kender endnu.",
+        "menu_options": {
+          "map_unit": "Kortlæg anlægget"
+        }
+      },
+      "map_start": {
+        "title": "Kortlæg anlægget",
+        "description": "**{unit}**. {firmware} Lav ændringer på dette anlæg - dets display - ikke på andre enheder i huset.\n\nKortlægningen finder ud af, hvad anlæggets registre betyder, med din hjælp. Først skannes hver adresse i anlægget én gang, alle diskrete indgange, holding-registre og input-registre fra 0 til 65535; det tager et par minutter. Så skriver du, hvad anlæggets display viser, én værdi ad gangen, og anlægget læses, hver gang du gemmer en. Eller du laver tests: du ændrer én ting på anlægget, og guiden viser, hvilke registre der ændrede sig. En test læser anlægget lige før og lige efter ændringen, på få sekunder hver gang. Der skrives intet til anlægget.\n\nNår du afslutter, gemmes kortlægningen sammen med anlægget. Vil du sende den til os, så hent diagnostikken og vedhæft filen til en [kortlægningsrapport]({report_url}).",
+        "data": {
+          "type_plate": "Hvad står der på anlæggets typeskilt?"
+        },
+        "data_description": {
+          "type_plate": "Dets navn og modelnummer, fx Calefa II DH unit V 40-40 H ITC. Lad feltet stå tomt, hvis du ikke kan læse det."
+        },
+        "submit": "Skan"
+      },
+      "map_found": {
+        "title": "Skanning færdig",
+        "description": "Kortlægger **{unit}**.\n\nFundne registre:\n\n{found}\n\nSkanningen er gemt. Nu kan du hjælpe på to måder: skriv, hvad anlæggets display viser, værdi for værdi - det nemmeste - eller lav tests, der hver viser, hvad én ændring på anlægget gør. Afslut, når du er færdig - kortlægningen kan sendes til os via diagnostikken.",
+        "menu_options": {
+          "map_reading": "Skriv, hvad displayet viser (nemmest)",
+          "map_test": "Lav en test",
+          "map_send": "Afslut og gem"
+        }
+      },
+      "map_reading": {
+        "title": "Skriv, hvad displayet viser",
+        "description": "Kortlægger **{unit}**.\n\n{saved}\n\nSe på dette anlægs display, og skriv én ting, det viser lige nu, eller hvad du lige har gjort. Anlægget læses, når du trykker *Gem*, så gem med det samme.\n\nLad begge felter stå tomme og tryk *Gem* for at stoppe.",
+        "data": {
+          "what": "Hvad er det?",
+          "value": "Værdi"
+        },
+        "data_description": {
+          "what": "Vælg, eller skriv selv, fx \"T5\" eller \"Jeg valgte komfort\".",
+          "value": "Som displayet viser den, fx 8 eller 21,5. Kan stå tomt."
+        },
+        "submit": "Gem"
+      },
+      "map_test": {
+        "title": "Ny test",
+        "description": "Kortlægger **{unit}**. Lav ændringer på dette anlæg - dets display - ikke på andre enheder i huset.\n\n**Trin 1 af 2: Vælg hvad du vil teste.** Lav ikke ændringen endnu - når du trykker *Start test*, læser vi anlægget, som det er nu.",
+        "data": {
+          "suggestion": "Hvad vil du teste?",
+          "change": "Hvad ændrer du? (valgfrit)"
+        },
+        "data_description": {
+          "change": "fx varmtvandssetpunkt 50 → 45 °C"
+        },
+        "submit": "Start test"
+      },
+      "map_change": {
+        "title": "Lav ændringen",
+        "description": "**Trin 2 af 2: Lav ændringen nu** på {unit}. Vent, hvis testen kræver det, og tryk så *Skan*.",
+        "submit": "Skan"
+      },
+      "map_result": {
+        "title": "Det ændrede sig",
+        "description": "Kortlægger **{unit}**.\n\n{result}\n\nSkriv, hvad hvert register er, så vidt du kan se; \"?\" er fint, og et tomt felt er ingen kommentar.",
+        "data": {
+          "more": "De øvrige registre"
+        },
+        "data_description": {
+          "more": "Skriv efter hvert \"=\", hvad registeret er; en linje for sig hører til registeret over den. Et register, hvis linje du lader stå tom eller sletter, gemmer intet."
+        },
+        "submit": "Gem kommentarer"
+      },
+      "map_tested": {
+        "title": "Hvad nu?",
+        "description": "Kortlægger **{unit}**.\n\nGemt. Skriv, hvad displayet viser, lav en test, se alle værdier, eller afslut.",
+        "menu_options": {
+          "map_reading": "Skriv, hvad displayet viser",
+          "map_test": "Lav en test",
+          "map_values": "Vis alle værdier",
+          "map_send": "Afslut og gem"
+        }
+      },
+      "map_values": {
+        "title": "Alle værdier, side {page} af {pages}",
+        "description": "Kortlægger **{unit}**.\n\nSom skanningerne fandt dem; der læses intet for at vise dem.\n\n{values}",
+        "menu_options": {
+          "map_values_previous": "Forrige side",
+          "map_values_next": "Næste side",
+          "map_values_back": "Tilbage"
+        }
+      },
+      "map_send": {
+        "title": "Afslut og gem",
+        "description": "Kortlægger **{unit}**.\n\nTil sidst skanner vi alle adresser én gang til, så vi også fanger registre, der først dukkede op under testene. Sidst tog det {duration}.",
+        "submit": "Skan og gem"
+      }
+    },
+    "progress": {
+      "reading": "Skanner {total} adresser. Lukker du vinduet, stopper skanningen; det, der allerede er gemt, forbliver gemt."
+    },
+    "error": {
+      "read_failed": "Anlægget var optaget eller svarede ikke, så skanningen stoppede. Prøv igen om lidt.",
+      "unknown": "Uventet fejl; se loggen.",
+      "describe_other": "Beskriv testen, når du vælger Andet."
+    },
+    "abort": {
+      "not_loaded": "Anlægget er ikke sat op lige nu. Prøv igen, når det er.",
+      "mapping_saved": "{summary} Vil du sende kortlægningen til os, så hent diagnostikken og vedhæft filen til en [kortlægningsrapport]({report_url}).",
+      "mapping_gone_test": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste test blev ikke gemt.",
+      "mapping_gone_reading": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste værdi blev ikke gemt.",
+      "mapping_gone_comments": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: kommentarerne til den sidste test blev ikke gemt.",
+      "mapping_gone_final": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste skanning blev ikke gemt."
+    }
+  },
+  "selector": {
+    "mapping_label": {
+      "options": {
+        "unknown": "ukendt",
+        "nothing_changed": "Intet ændrede sig under testen. Funktionen kan være slået fra af en anden indstilling. Slå den til, og test igen.",
+        "changed": "{count} registre ændrede sig under testen.",
+        "found_space": "{space}: {answered} svarede, {nonzero} forskellige fra 0, {absent} findes ikke",
+        "changed_one": "1 register ændrede sig under testen.",
+        "second_one": "1 sekund",
+        "second": "{count} sekunder",
+        "minute_one": "1 minut",
+        "minute": "{count} minutter",
+        "test_one": "1 test",
+        "test": "{count} tests",
+        "changed_last_one": "1 register ændrede sig i sidste skanning",
+        "changed_last": "{count} registre ændrede sig i sidste skanning",
+        "done": "Færdig og gemt: {tests}.",
+        "done_scanned": "Færdig og gemt: {tests}, {changed}.",
+        "moment": "et øjeblik",
+        "short_tap": "En varmtvandshane",
+        "short_mode": "Varmtvandstilstanden",
+        "short_setting": "En indstilling",
+        "short_temperature": "En temperaturføler",
+        "short_alarm": "En alarm",
+        "short_other": "Andet",
+        "space_input": "input-register",
+        "spaces_input": "input-registre",
+        "space_holding": "holding-register",
+        "spaces_holding": "holding-registre",
+        "space_discrete_input": "diskret indgang",
+        "spaces_discrete_input": "diskrete indgange",
+        "reading_none": "Der er ikke skrevet noget endnu.",
+        "reading_saved": "Gemt: {reading} ({count} indtil nu).",
+        "reading_one": "1 værdi fra displayet",
+        "reading": "{count} værdier fra displayet",
+        "both": "{tests} og {readings}",
+        "firmware_known": "Firmware {firmware}: dens registre er kendte.",
+        "firmware_unknown": "Firmware {firmware} kendes ikke endnu: anlægget viser kun de værdier, alle kendte firmwarer har, og denne kortlægning er måden, du hjælper os med at tilføje resten."
+      }
+    },
+    "mapping_suggestion": {
+      "options": {
+        "tap": "En varmtvandshane (åbn en varm hane i et minut)",
+        "mode": "Varmtvandstilstanden (fx skift fra eco til komfort)",
+        "setting": "En indstilling (sæt den til en usædvanlig værdi, fx varmtvandssetpunkt 45 °C)",
+        "temperature": "En temperaturføler (hold den mod noget varmt eller koldt)",
+        "alarm": "En alarm (fx nulstil en)",
+        "other": "Andet (beskriv selv)"
+      }
+    },
+    "mapping_reading": {
+      "options": {
+        "outdoor": "Udetemperatur",
+        "hot_water": "Varmtvandstemperatur",
+        "hot_water_setpoint": "Varmtvandssetpunkt",
+        "district_heating_supply": "Fjernvarmens fremløbstemperatur",
+        "district_heating_return": "Fjernvarmens returtemperatur",
+        "heating_supply": "Varmens fremløbstemperatur",
+        "room_setpoint": "Rumtemperatur, setpunkt",
+        "pressure": "Varmetryk",
+        "thermistor": "En termistor (T1-T7)",
+        "mode": "Varmtvandstilstand"
+      }
+    }
+  },
+  "issues": {
+    "unknown_firmware": {
+      "title": "{name} kører firmware {firmware}, som ikke kendes endnu",
+      "description": "{name} melder firmware {firmware}. Dens registre kendes ikke endnu, så den viser kun de værdier, alle kendte firmwarer har.\n\nDu kan hjælpe os med at understøtte den: Indstillinger > Enheder og tjenester > Wavin Calefa Connect > Konfigurer > **Kortlæg anlægget**. Hent så diagnostikken, og vedhæft den til en [kortlægningsrapport]({report_url}). Når en udgivelse kender din firmware, dukker dens værdier op af sig selv, og denne besked forsvinder."
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Calefaen på {host} svarer ikke."
+    },
+    "unsupported_device": {
+      "message": "Enheden er ikke en understøttet Calefa."
+    },
+    "wrong_device": {
+      "message": "En anden enhed svarer på denne adresse: serienummer {found}, ikke {expected}. Opsæt forbindelsen igen."
+    },
+    "invalid_value": {
+      "message": "Calefaen kan ikke tage værdien {value}."
+    },
+    "write_refused": {
+      "message": "Calefaen tog ikke imod ændringen."
+    }
+  }
+}
