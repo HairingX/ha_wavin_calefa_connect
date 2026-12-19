@@ -1,0 +1,66 @@
+name: Bug report
+description: Something does not work as it should.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What happened, and what you expected instead. Danish is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: >-
+        The steps that lead to the problem, and since when it happens: always, after an update of
+        the integration, Home Assistant or the Calefa's firmware, or after a change on the unit.
+  - type: input
+    id: unit
+    attributes:
+      label: Your unit
+      description: >-
+        "Model" and "Model no." from the type plate on the unit, such as "Calefa II DH unit V 40-40
+        H ITC, 3092860". Not the serial number.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the Calefa
+      description: >-
+        As the unit says, if you know it, such as "2.12". The diagnostics hold it too.
+  - type: input
+    id: integration_version
+    attributes:
+      label: Version of Wavin Calefa Connect
+      description: Settings > Devices & services > Wavin Calefa Connect.
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Version of Home Assistant
+      description: Settings > About.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Settings > Devices & services > Wavin Calefa Connect > the three dots > Download
+        diagnostics. Attach the file here. It holds the unit's model, firmware and every value it
+        reports, without its address or serial number.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: >-
+        Settings > Devices & services > Wavin Calefa Connect > Enable debug logging, reproduce
+        the problem, then Disable debug logging; the log is downloaded. Attach it here, or paste
+        the lines about the problem.
+      render: text
