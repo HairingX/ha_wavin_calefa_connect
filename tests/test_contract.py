@@ -169,15 +169,23 @@ def _manifest() -> dict[str, Any]:
     return loaded
 
 
-def _released(version: str) -> bool:
-    """Whether `version` can be a release: one built from a branch carries a local part, such as
-    `+g1c7097c`, which PyPI refuses."""
-    return Version(version).local is None
+def _released(version: str, direct_url: str | None) -> bool:
+    """Whether a library installed at `version` can be a release: one built from a branch carries
+    a local part, such as `+g1c7097c`, which PyPI refuses, or, from a source download of a
+    repository with no tag yet, was installed from its URL, which pip records in `direct_url`."""
+    return Version(version).local is None and direct_url is None
+
+
+def _installed(library: str) -> tuple[str, str | None]:
+    distribution = importlib.metadata.distribution(library)
+    return distribution.version, distribution.read_text("direct_url.json")
 
 
 def test_a_library_built_from_a_branch_is_not_a_release() -> None:
-    assert _released("0.4.2")
-    assert not _released("0.4.3.dev3+g1c7097c")
+    assert _released("0.4.2", None)
+    assert not _released("0.4.3.dev3+g1c7097c", None)
+    branch = '{"url": "https://github.com/HairingX/wavin_calefa_connect/archive/1c7097c.tar.gz"}'
+    assert not _released("0.0", branch)
 
 
 PINNED = ("wavin_calefa_connect", "modbus_event_connect")
@@ -192,8 +200,8 @@ def test_the_manifest_pins_nothing_but_the_libraries() -> None:
 
 @pytest.mark.parametrize("library", PINNED)
 def test_the_manifest_pins_the_library_version_the_tests_run(library: str) -> None:
-    installed = importlib.metadata.version(library)
-    if not _released(installed):
+    installed, direct_url = _installed(library)
+    if not _released(installed, direct_url):
         pytest.skip(f"{library} {installed} is built from a branch, so no release pins it yet")
     assert f"{library}=={installed}" in _manifest()["requirements"]
 
