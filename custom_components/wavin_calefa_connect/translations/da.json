@@ -52,19 +52,19 @@
   "entity": {
     "binary_sensor": {
       "system_warning": {
-        "name": "Advarsel"
+        "name": "Systemadvarsel"
       },
       "system_error": {
-        "name": "Fejl"
+        "name": "Systemfejl"
       },
       "dhw_low_energy": {
         "name": "Lav energi"
       },
       "dhw_temp_high": {
-        "name": "Temperatur for høj"
+        "name": "Varmtvandstemperatur for høj"
       },
       "dhw_motor_failure": {
-        "name": "Motorfejl"
+        "name": "Fejl på varmtvandsmotor"
       },
       "dhw_source_inlet_sensor_failure": {
         "name": "Fejl på fjernvarmens fremløbsføler"
@@ -146,7 +146,7 @@
         "name": "Fjernvarmens fremløbstemperatur"
       },
       "dhw_source_return_temp": {
-        "name": "Varmtvandsvekslerens primære returtemperatur"
+        "name": "Fjernvarmens returtemperatur"
       },
       "dhw_cold_water_temp": {
         "name": "Koldtvandstemperatur"
@@ -155,7 +155,7 @@
         "name": "Koldtvandsflow"
       },
       "dhw_valve_position": {
-        "name": "Varmtvandsventilens position"
+        "name": "Varmtvandsventilens åbning"
       },
       "dhw_bypass_temp": {
         "name": "Varmt vand, bypasstemperatur"
@@ -167,7 +167,7 @@
         "name": "Varmtvandstilstand, kode"
       },
       "dhw_blocking_source": {
-        "name": "Varmtvandsblokering, kode"
+        "name": "Varmtvandets blokeringsårsag, kode"
       },
       "dhw_boost_pump_state": {
         "name": "Boosterpumpetilstand, kode"
@@ -194,7 +194,7 @@
         "name": "Varmens fremløbstemperatur"
       },
       "heating_supply_temp_target": {
-        "name": "Varmens fremløbstemperatur, mål"
+        "name": "Varmens ønskede fremløbstemperatur"
       },
       "heating_exchanger_primary_return_temp": {
         "name": "Varmevekslerens primære returtemperatur"
@@ -209,10 +209,10 @@
         "name": "Varmeforskydning"
       },
       "heat_curve_supply_min": {
-        "name": "Varmekurve, mindste fremløbstemperatur"
+        "name": "Laveste fremløbstemperatur"
       },
       "heat_curve_supply_max": {
-        "name": "Varmekurve, største fremløbstemperatur"
+        "name": "Højeste fremløbstemperatur"
       },
       "heating_regulator_p_gain": {
         "name": "Varmeregulatorens forstærkning"
@@ -221,13 +221,13 @@
         "name": "Varmeregulatorens integrationstid"
       },
       "return_limiter_min_temp": {
-        "name": "Returbegrænser, mindste temperatur"
+        "name": "Laveste returtemperatur"
       },
       "return_limiter_max_temp": {
-        "name": "Returbegrænser, største temperatur"
+        "name": "Højeste returtemperatur"
       },
       "return_limiter_max_gain": {
-        "name": "Returbegrænser, største forstærkning"
+        "name": "Forstærkning ved højeste returtemperatur"
       },
       "return_limiter_mode": {
         "name": "Returbegrænser, tilstandskode"
@@ -239,25 +239,25 @@
         "name": "Pumpetilstand, kode"
       },
       "thermistor_t1_temp": {
-        "name": "Termistor T1"
+        "name": "T1-temperatur"
       },
       "thermistor_t2_temp": {
-        "name": "Termistor T2"
+        "name": "T2-temperatur"
       },
       "thermistor_t3_temp": {
-        "name": "Termistor T3"
+        "name": "T3-temperatur"
       },
       "thermistor_t4_temp": {
-        "name": "Termistor T4"
+        "name": "T4-temperatur"
       },
       "thermistor_t5_temp": {
-        "name": "Termistor T5"
+        "name": "T5-temperatur"
       },
       "thermistor_t6_temp": {
-        "name": "Termistor T6"
+        "name": "T6-temperatur"
       },
       "thermistor_t7_temp": {
-        "name": "Termistor T7"
+        "name": "T7-temperatur"
       },
       "modbus_mode": {
         "name": "Modbus-tilstand",

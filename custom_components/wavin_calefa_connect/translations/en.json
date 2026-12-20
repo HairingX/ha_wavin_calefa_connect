@@ -52,22 +52,22 @@
   "entity": {
     "binary_sensor": {
       "system_warning": {
-        "name": "Warning"
+        "name": "System warning"
       },
       "system_error": {
-        "name": "Error"
+        "name": "System error"
       },
       "dhw_low_energy": {
         "name": "Low energy"
       },
       "dhw_temp_high": {
-        "name": "Temperature high"
+        "name": "Hot water temperature high"
       },
       "dhw_motor_failure": {
-        "name": "Motor failure"
+        "name": "Hot water motor failure"
       },
       "dhw_source_inlet_sensor_failure": {
-        "name": "District heating supply sensor failure"
+        "name": "District heating inlet sensor failure"
       },
       "dhw_source_return_sensor_failure": {
         "name": "District heating return sensor failure"
@@ -143,10 +143,10 @@
         "name": "Hot water setpoint"
       },
       "dhw_source_inlet_temp": {
-        "name": "District heating supply temperature"
+        "name": "District heating inlet temperature"
       },
       "dhw_source_return_temp": {
-        "name": "Hot water exchanger primary return temperature"
+        "name": "District heating return temperature"
       },
       "dhw_cold_water_temp": {
         "name": "Cold water temperature"
@@ -155,7 +155,7 @@
         "name": "Cold water flow"
       },
       "dhw_valve_position": {
-        "name": "Hot water valve position"
+        "name": "Hot water valve opening"
       },
       "dhw_bypass_temp": {
         "name": "Hot water bypass temperature"
@@ -191,10 +191,10 @@
         "name": "Room temperature, extra comfort"
       },
       "heating_supply_temp": {
-        "name": "Heating supply temperature"
+        "name": "Heating inlet temperature"
       },
       "heating_supply_temp_target": {
-        "name": "Heating supply target temperature"
+        "name": "Heating inlet target temperature"
       },
       "heating_exchanger_primary_return_temp": {
         "name": "Heating exchanger primary return temperature"
@@ -209,10 +209,10 @@
         "name": "Heating offset"
       },
       "heat_curve_supply_min": {
-        "name": "Heat curve minimum supply temperature"
+        "name": "Minimum inlet temperature"
       },
       "heat_curve_supply_max": {
-        "name": "Heat curve maximum supply temperature"
+        "name": "Maximum inlet temperature"
       },
       "heating_regulator_p_gain": {
         "name": "Heating regulator gain"
@@ -221,13 +221,13 @@
         "name": "Heating regulator integration time"
       },
       "return_limiter_min_temp": {
-        "name": "Return limiter minimum temperature"
+        "name": "Minimum return temperature"
       },
       "return_limiter_max_temp": {
-        "name": "Return limiter maximum temperature"
+        "name": "Maximum return temperature"
       },
       "return_limiter_max_gain": {
-        "name": "Return limiter maximum gain"
+        "name": "Return maximum gain"
       },
       "return_limiter_mode": {
         "name": "Return limiter mode code"
@@ -239,25 +239,25 @@
         "name": "Pump state code"
       },
       "thermistor_t1_temp": {
-        "name": "Thermistor T1"
+        "name": "T1 temperature"
       },
       "thermistor_t2_temp": {
-        "name": "Thermistor T2"
+        "name": "T2 temperature"
       },
       "thermistor_t3_temp": {
-        "name": "Thermistor T3"
+        "name": "T3 temperature"
       },
       "thermistor_t4_temp": {
-        "name": "Thermistor T4"
+        "name": "T4 temperature"
       },
       "thermistor_t5_temp": {
-        "name": "Thermistor T5"
+        "name": "T5 temperature"
       },
       "thermistor_t6_temp": {
-        "name": "Thermistor T6"
+        "name": "T6 temperature"
       },
       "thermistor_t7_temp": {
-        "name": "Thermistor T7"
+        "name": "T7 temperature"
       },
       "modbus_mode": {
         "name": "Modbus mode",

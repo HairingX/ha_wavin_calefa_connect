@@ -821,7 +821,7 @@ async def test_all_values_are_shown_page_by_page_without_reading_the_unit(
     assert (shown["page"], shown["pages"]) == ("1", str(pages))
     rows = shown["values"].splitlines()
     assert rows[0] == "- discrete input 0: 0 · unknown"
-    assert rows[1] == f"- discrete input 1: {int(unit.discrete_inputs[1])} · Warning"
+    assert rows[1] == f"- discrete input 1: {int(unit.discrete_inputs[1])} · System warning"
     second = await _go(hass, first["flow_id"], "map_values_next")
     assert second.get("menu_options") == [
         "map_values_previous",

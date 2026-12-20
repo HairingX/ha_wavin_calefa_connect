@@ -362,5 +362,5 @@ async def test_a_disabled_entity_the_unit_still_has_is_kept(
 ) -> None:
     assert await hass.config_entries.async_reload(config_entry.entry_id)
     await hass.async_block_till_done()
-    kept = entity_registry.async_get(f"sensor.{DEVICE}_thermistor_t1")
+    kept = entity_registry.async_get(f"sensor.{DEVICE}_t1_temperature")
     assert kept is not None and kept.disabled_by is er.RegistryEntryDisabler.INTEGRATION
