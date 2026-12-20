@@ -130,6 +130,9 @@ SENSOR_FAILURES = {
     "dhw_cold_water_temp": "dhw_cold_water_sensor_failure",
     "dhw_source_inlet_temp": "dhw_source_inlet_sensor_failure",
     "dhw_source_return_temp": "dhw_source_return_sensor_failure",
+    "heating_supply_temp": "heating_inlet_sensor_failure",
+    "heating_exchanger_primary_return_temp": "heating_exchanger_primary_return_sensor_failure",
+    "outdoor_temp": "outdoor_sensor_failure",
 }
 
 

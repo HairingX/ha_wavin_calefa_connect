@@ -94,6 +94,36 @@
       "dhw_flow_sensor_failure": {
         "name": "Fejl på flowføler"
       },
+      "dhw_no_secondary_pressure": {
+        "name": "Intet tryk på sekundærsiden"
+      },
+      "dhw_pressure_sensor_failure": {
+        "name": "Fejl på trykføler"
+      },
+      "dhw_source_inlet_frost_protection": {
+        "name": "Frostsikring af fjernvarmens fremløb"
+      },
+      "dhw_motor_stuck": {
+        "name": "Varmtvandsmotor sidder fast"
+      },
+      "heating_inlet_sensor_failure": {
+        "name": "Fejl på varmens fremløbsføler"
+      },
+      "heating_exchanger_primary_return_sensor_failure": {
+        "name": "Fejl på varmevekslerens primære returføler"
+      },
+      "outdoor_sensor_failure": {
+        "name": "Fejl på udeføler"
+      },
+      "heating_motor_failure": {
+        "name": "Fejl på varmemotor"
+      },
+      "heating_high_temp_cutoff": {
+        "name": "Varmens overtemperatursikring udløst"
+      },
+      "heating_inlet_frost_protection": {
+        "name": "Frostsikring af varmens fremløb"
+      },
       "heating_active": {
         "name": "Varme aktiv"
       },

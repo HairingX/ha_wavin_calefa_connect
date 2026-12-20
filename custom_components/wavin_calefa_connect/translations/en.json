@@ -94,6 +94,36 @@
       "dhw_flow_sensor_failure": {
         "name": "Flow sensor failure"
       },
+      "dhw_no_secondary_pressure": {
+        "name": "No secondary pressure"
+      },
+      "dhw_pressure_sensor_failure": {
+        "name": "Pressure sensor failure"
+      },
+      "dhw_source_inlet_frost_protection": {
+        "name": "District heating inlet frost protection"
+      },
+      "dhw_motor_stuck": {
+        "name": "Hot water motor stuck"
+      },
+      "heating_inlet_sensor_failure": {
+        "name": "Heating inlet sensor failure"
+      },
+      "heating_exchanger_primary_return_sensor_failure": {
+        "name": "Heating exchanger primary return sensor failure"
+      },
+      "outdoor_sensor_failure": {
+        "name": "Outdoor sensor failure"
+      },
+      "heating_motor_failure": {
+        "name": "Heating motor failure"
+      },
+      "heating_high_temp_cutoff": {
+        "name": "Heating high-temperature cut-off"
+      },
+      "heating_inlet_frost_protection": {
+        "name": "Heating inlet frost protection"
+      },
       "heating_active": {
         "name": "Heating active"
       },
