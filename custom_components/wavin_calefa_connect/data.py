@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 
 from wavin_calefa_connect import Client, Key, create_client, find_port
+
+if TYPE_CHECKING:
+    from .unknown_alarms import UnknownAlarmWatch
 
 type CalefaConfigEntry = ConfigEntry[CalefaData]
 
@@ -22,6 +26,8 @@ class CalefaData:
     poller: asyncio.Task[None] | None = field(default=None, repr=False)
     unique_ids: set[str] = field(default_factory=set[str])
     """The unique id of every entity built for the entry, disabled ones included."""
+    unknown_alarms: UnknownAlarmWatch | None = field(default=None, repr=False)
+    """What watches the unit for faults no known alarm bit explains, once the entry is set up."""
 
 
 def new_client(host: str, port: int, unit_id: int) -> Client:

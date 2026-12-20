@@ -13,6 +13,9 @@ MAPPINGS_KEPT: Final = 3
 STEPS_KEPT: Final = 30
 """How many tests one mapping stores."""
 
+UNKNOWN_ALARMS_KEPT: Final = 20
+"""How many of a unit's latest unknown faults, each with what came and went with it, are stored."""
+
 READINGS_KEPT: Final = 100
 """How many values written down from the display one mapping stores, each with the read taken
 as it was saved."""

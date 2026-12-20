@@ -2,7 +2,8 @@
 its identity, the first full scan, what changed at each test after it, the user's comments, and
 each value the user wrote down from the unit's display with the read taken as it was saved.
 
-The registers that hold the unit's serial number and its location's name are never stored."""
+The registers that hold the unit's serial number, its network address and its location's name are
+never stored."""
 
 from __future__ import annotations
 
@@ -24,11 +25,11 @@ STORAGE_VERSION = 1
 REDACTED = "**REDACTED**"
 
 IDENTIFYING: frozenset[RawAddress] = frozenset(
-    {RawAddress("input", 15), RawAddress("input", 16)}
+    {RawAddress("input", number) for number in (15, 16, 17, 18)}
     | {RawAddress("holding", number) for number in range(10, 26)}
 )
-"""The registers whose words identify the unit or its owner: the serial number (IR 15-16) and the
-location's name (HR 10-25)."""
+"""The registers whose words identify the unit or its owner: the serial number (IR 15-16), the
+unit's network address (IR 17-18) and the location's name (HR 10-25)."""
 
 _LOCKS: HassKey[dict[str, asyncio.Lock]] = HassKey(f"{DOMAIN}_mapping_locks")
 """One lock per entry, so that two guides of one unit never store over each other."""
@@ -60,9 +61,32 @@ def _store(hass: HomeAssistant, entry_id: str) -> Store[Plain]:
 
 
 async def load_mappings(hass: HomeAssistant, entry_id: str) -> list[Plain]:
-    """The entry's mappings as stored, the oldest first; none before the first is stored."""
+    """The entry's mappings as stored, the oldest first; none before the first is stored.
+
+    The identifying registers are redacted again, for mappings stored before every one of them
+    was redacted.
+    """
     stored = await _store(hass, entry_id).async_load()
-    return list(stored["mappings"]) if stored is not None else []
+    return [_redacted(found) for found in stored["mappings"]] if stored is not None else []
+
+
+def _redacted(stored: Any) -> Any:
+    """`stored` with the word of each identifying register replaced, in every snapshot and every
+    change it holds."""
+    if isinstance(stored, list):
+        return [_redacted(item) for item in cast(list[Any], stored)]
+    if not isinstance(stored, dict):
+        return stored
+    found = {key: _redacted(item) for key, item in cast(dict[str, Any], stored).items()}
+    if {"space", "number", "before", "after"} <= found.keys():
+        if RawAddress(found["space"], found["number"]) in IDENTIFYING:
+            found.update({"before": REDACTED, "after": REDACTED, "bits": []})
+    elif isinstance(found.get("values"), dict) and "taken_at" in found:
+        for address in IDENTIFYING:
+            words = found["values"].get(address.space, {})
+            if str(address.number) in words:
+                words[str(address.number)] = REDACTED
+    return found
 
 
 async def remove_mappings(hass: HomeAssistant, entry_id: str) -> None:

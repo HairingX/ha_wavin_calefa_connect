@@ -27,6 +27,7 @@ from wavin_calefa_connect import (
 from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL, UNKNOWN_FIRMWARE_ISSUE
 from .data import CalefaConfigEntry, CalefaData, new_client, value
 from .mapping import remove_mappings
+from .unknown_alarms import UnknownAlarmWatch, remove_unknown_alarms
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,6 +69,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bo
         _ask_to_map_an_unknown_firmware(hass, entry, client)
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         _remove_lost_entities(hass, entry)
+        entry.runtime_data.unknown_alarms = UnknownAlarmWatch(hass, entry)
+        await entry.runtime_data.unknown_alarms.async_start()
     except BaseException:
         await client.disconnect()
         raise
@@ -88,6 +91,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> b
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
     data = entry.runtime_data
+    if data.unknown_alarms is not None:
+        await data.unknown_alarms.async_stop()
     if data.poller is not None:
         # Stopped before the disconnect, so no read runs against a closing connection.
         data.poller.cancel()
@@ -97,8 +102,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> b
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
-    """Remove the unit's stored mappings with its entry."""
+    """Remove the unit's stored mappings and unknown faults with its entry."""
     await remove_mappings(hass, entry.entry_id)
+    await remove_unknown_alarms(hass, entry.entry_id)
 
 
 def unit_identifier(data: CalefaData) -> tuple[str, str]:
