@@ -27,6 +27,8 @@ from custom_components.wavin_calefa_connect.diagnostics import (
 
 from .conftest import DEVICE, HOST, PORT, UNIQUE_ID, entry_data
 
+DIAGNOSTICS = "custom_components.wavin_calefa_connect.diagnostics"
+
 ROOM_SETPOINT = f"number.{DEVICE}_room_temperature_setpoint"
 
 
@@ -53,8 +55,9 @@ async def test_diagnostics_hold_the_model_firmware_and_every_value_but_not_the_a
         "2.12",
         "documented",
     )
-    assert diagnostics["entry"]["data"] == {**entry_data(), "host": REDACTED}
-    assert diagnostics["entry"]["data"]["port"] == PORT
+    assert diagnostics["entry"]["data"] == {**entry_data(), "host": REDACTED, "port": REDACTED}
+    assert str(PORT) not in text
+    assert diagnostics["port_follows_serial_number"] is True
     values = diagnostics["values"]
     for key in ("device_type", "hardware_major", "software_major", "software_minor"):
         assert values[key]["quality"] == "GOOD", key
@@ -154,3 +157,28 @@ async def test_diagnostics_hold_nothing_that_locates_or_identifies(
         assert secret not in found, secret
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_diagnostics_say_when_the_port_does_not_follow_the_serial_number(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(config_entry, data={**entry_data(), "port": PORT + 1})
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert diagnostics["port_follows_serial_number"] is False
+    await hass.config_entries.async_unload(config_entry.entry_id)
+
+
+async def test_diagnostics_cannot_say_whether_the_port_follows_a_serial_number_never_read(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    config_entry: MockConfigEntry,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def never_read(client: object, key: object) -> None:
+        return None
+
+    monkeypatch.setattr(f"{DIAGNOSTICS}.value", never_read)
+    diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert diagnostics["port_follows_serial_number"] is None

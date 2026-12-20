@@ -11,7 +11,7 @@
         },
         "data_description": {
           "host": "The IP address or host name of the Calefa.",
-          "port": "The Modbus TCP port of the Calefa. Each unit has a port of its own, not 502.",
+          "port": "The Calefa's own Modbus TCP port, not 502: probably 1 followed by the last four digits of its serial number, such as 15678 for serial number 12345678. Leave it empty to have it searched for.",
           "unit_id": "The Modbus unit ID the Calefa answers to."
         }
       },
@@ -25,16 +25,20 @@
         },
         "data_description": {
           "host": "The IP address or host name of the Calefa.",
-          "port": "The Modbus TCP port of the Calefa. Each unit has a port of its own, not 502.",
+          "port": "The Calefa's own Modbus TCP port, not 502: probably 1 followed by the last four digits of its serial number, such as 15678 for serial number 12345678. Leave it empty to have it searched for.",
           "unit_id": "The Modbus unit ID the Calefa answers to."
         }
       }
+    },
+    "progress": {
+      "finding_port": "Searching the ports from 10000 to 19999 at {host} for the Calefa. That takes from seconds to a few minutes; only its identity is read."
     },
     "error": {
       "cannot_connect": "Nothing answered at this address, port and unit ID.",
       "unsupported_device": "The device that answered is not a supported Calefa.",
       "no_serial_number": "The unit gave no serial number, so it cannot be told apart from others.",
       "invalid_host": "Enter a host.",
+      "port_not_found": "No port from 10000 to 19999 answered as a Wavin unit at this address. Check the address, or enter the port.",
       "unknown": "Unexpected error; see the log."
     },
     "abort": {

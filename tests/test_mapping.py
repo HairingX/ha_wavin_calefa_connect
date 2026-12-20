@@ -1205,7 +1205,7 @@ async def test_the_diagnostics_show_the_stored_mappings_and_comments_without_rea
     assert diagnostics["mappings"] == await load_mappings(hass, config_entry.entry_id)
     assert diagnostics["mappings"][0]["steps"][0]["changes"][0]["comment"] == "vacation"
     text = json.dumps(diagnostics)
-    assert HOST not in text and str(PORT) in text and str(SERIAL_NUMBER) not in text
+    assert HOST not in text and str(PORT) not in text and str(SERIAL_NUMBER) not in text
 
 
 async def test_the_mappings_are_removed_with_the_entry(

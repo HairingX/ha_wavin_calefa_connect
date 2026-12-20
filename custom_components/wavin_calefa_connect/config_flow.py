@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
@@ -27,7 +28,7 @@ from wavin_calefa_connect import (
 )
 
 from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL
-from .data import entry_title, new_client
+from .data import entry_title, new_client, search_port
 from .guide import (
     CONF_CHANGE,
     CONF_MORE,
@@ -47,8 +48,9 @@ _LOGGER = logging.getLogger(__name__)
 SCHEMA = probatio.Schema(
     {
         probatio.Required(CONF_HOST): str,
-        # The unit serves Modbus TCP on a port of its own, so there is no port to suggest.
-        probatio.Required(CONF_PORT): probatio.All(int, probatio.Range(min=1, max=65535)),
+        # The unit serves Modbus TCP on a port of its own, so there is no port to suggest; left
+        # empty, it is searched for.
+        probatio.Optional(CONF_PORT): probatio.All(int, probatio.Range(min=1, max=65535)),
         # A Modbus TCP unit identifier is one byte.
         probatio.Required(CONF_UNIT_ID, default=DEFAULT_UNIT_ID): probatio.All(
             int, probatio.Range(min=0, max=255)
@@ -105,6 +107,10 @@ class WavinCalefaConnectConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 1
 
+    _port_search: asyncio.Task[int | None] | None = None
+    _searched: Mapping[str, Any] = {}
+    _returning_to: str = "user"
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> CalefaOptionsFlow:
@@ -117,6 +123,8 @@ class WavinCalefaConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         """Ask where the unit is, and add it."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            if CONF_PORT not in user_input and str(user_input[CONF_HOST]).strip():
+                return await self._search(user_input, returning_to="user")
             settings = _settings(user_input)
             unit = await self._identify(settings, errors)
             if unit is not None:
@@ -124,11 +132,7 @@ class WavinCalefaConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                 # The same unit at a new address: move the entry there.
                 self._abort_if_unique_id_configured(updates=settings)
                 return self.async_create_entry(title=unit.title, data=settings)
-        return self.async_show_form(
-            step_id="user",
-            data_schema=self.add_suggested_values_to_schema(SCHEMA, user_input),
-            errors=errors,
-        )
+        return self._form("user", user_input, errors)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -137,17 +141,74 @@ class WavinCalefaConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
+            if CONF_PORT not in user_input and str(user_input[CONF_HOST]).strip():
+                return await self._search(user_input, returning_to="reconfigure")
             settings = _settings(user_input)
             unit = await self._identify(settings, errors)
             if unit is not None:
                 await self.async_set_unique_id(unit.serial_number)
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
                 return self.async_update_reload_and_abort(entry, data_updates=settings)
+        return self._form(
+            "reconfigure", user_input if user_input is not None else entry.data, errors
+        )
+
+    async def async_step_find_port(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the search for the port in progress; when it ends, show what it found."""
+        search = self._port_search
+        if search is None:
+            return self.async_abort(reason="unknown")
+        if not search.done():
+            return self.async_show_progress(
+                step_id="find_port",
+                progress_action="finding_port",
+                progress_task=search,
+                description_placeholders={CONF_HOST: str(self._searched[CONF_HOST])},
+            )
+        return self.async_show_progress_done(next_step_id="port_searched")
+
+    async def async_step_port_searched(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The form the search started from, with the port it found filled in."""
+        search = self._port_search
+        self._port_search = None
+        errors: dict[str, str] = {}
+        settings = dict(self._searched)
+        port: int | None = None
+        try:
+            port = search.result() if search is not None else None
+        except Exception:
+            _LOGGER.exception("Unexpected error while searching for the unit's port")
+            errors["base"] = "unknown"
+        else:
+            if port is None:
+                errors["base"] = "port_not_found"
+            else:
+                settings[CONF_PORT] = port
+        return self._form(self._returning_to, settings, errors)
+
+    async def _search(self, user_input: Mapping[str, Any], *, returning_to: str) -> ConfigFlowResult:
+        """Start searching for the port of the unit at the host in `user_input`."""
+        self._searched = {
+            CONF_HOST: str(user_input[CONF_HOST]).strip(),
+            CONF_UNIT_ID: int(user_input[CONF_UNIT_ID]),
+        }
+        self._returning_to = returning_to
+        self._port_search = self.hass.async_create_task(
+            search_port(self._searched[CONF_HOST], self._searched[CONF_UNIT_ID]),
+            eager_start=False,
+        )
+        return await self.async_step_find_port()
+
+    def _form(
+        self, step_id: str, values: Mapping[str, Any] | None, errors: dict[str, str]
+    ) -> ConfigFlowResult:
         return self.async_show_form(
-            step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(
-                SCHEMA, user_input if user_input is not None else entry.data
-            ),
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(SCHEMA, values),
             errors=errors,
         )
 
@@ -499,6 +560,7 @@ class CalefaOptionsFlow(OptionsFlow):
 def _settings(user_input: Mapping[str, Any]) -> dict[str, Any]:
     return {
         CONF_HOST: str(user_input[CONF_HOST]).strip(),
-        CONF_PORT: int(user_input[CONF_PORT]),
+        # Without a host nothing is reached, so a missing port is never used.
+        CONF_PORT: int(user_input.get(CONF_PORT, 0)),
         CONF_UNIT_ID: int(user_input[CONF_UNIT_ID]),
     }
