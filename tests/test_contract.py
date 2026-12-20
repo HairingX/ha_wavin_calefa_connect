@@ -125,6 +125,32 @@ def test_every_entity_and_state_has_a_name(platform: str) -> None:
             assert set(names[key]["state"]) == set(options), key
 
 
+SENSOR_FAILURES = {
+    "dhw_temp": "dhw_sensor_failure",
+    "dhw_cold_water_temp": "dhw_cold_water_sensor_failure",
+    "dhw_source_inlet_temp": "dhw_source_inlet_sensor_failure",
+    "dhw_source_return_temp": "dhw_source_return_sensor_failure",
+}
+
+
+@pytest.mark.parametrize("language", ["en", "da"])
+def test_a_temperature_and_its_sensor_failure_name_the_same_sensor(language: str) -> None:
+    names = _translations(language)["entity"]
+    word = {"en": ("temperature", "sensor failure"), "da": ("temperatur", "føler")}[language]
+    for temperature, failure in SENSOR_FAILURES.items():
+        measured = names["sensor"][temperature]["name"].lower()
+        failed = names["binary_sensor"][failure]["name"].lower()
+        sensor = measured.removesuffix(word[0]).removesuffix("s").strip()
+        assert sensor in failed.replace(word[1], "").replace("fejl på ", ""), (measured, failed)
+
+
+@pytest.mark.parametrize("language", ["en", "da"])
+def test_both_valves_are_named_alike(language: str) -> None:
+    names = _translations(language)["entity"]["sensor"]
+    hot_water = names["dhw_valve_position"]["name"].split()[-1]
+    assert names["heating_valve_position"]["name"].split()[-1] == hot_water
+
+
 def test_every_named_entity_exists() -> None:
     names = _translations("en")["entity"]
     for platform, entities in names.items():

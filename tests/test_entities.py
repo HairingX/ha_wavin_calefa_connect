@@ -98,7 +98,7 @@ async def test_readings_carry_their_units(hass: HomeAssistant, loaded: CalefaDat
         OUTDOOR: "°C",
         f"sensor.{DEVICE}_heating_pressure": "bar",
         f"sensor.{DEVICE}_cold_water_flow": "L/h",
-        f"sensor.{DEVICE}_hot_water_valve_position": "%",
+        f"sensor.{DEVICE}_hot_water_valve_opening": "%",
         ROOM_SETPOINT: "°C",
     }
     for entity_id, unit in units.items():
