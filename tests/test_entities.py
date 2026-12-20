@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import dataclasses
+import re
+from pathlib import Path
 from typing import Any
 
 import pytest
 from homeassistant.components.number.const import ATTR_VALUE, SERVICE_SET_VALUE
 from homeassistant.const import (
     ATTR_ENTITY_ID,
+    ATTR_FRIENDLY_NAME,
     ATTR_UNIT_OF_MEASUREMENT,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
@@ -298,3 +301,13 @@ async def test_the_entities_of_points_the_unit_lacks_are_not_made(
     assert entity_registry.async_get_entity_id("number", DOMAIN, f"{UNIQUE_ID}_heat_curve_slope") is None
     assert entity_registry.async_get(ROOM_SETPOINT) is not None
     await hass.config_entries.async_unload(config_entry.entry_id)
+
+
+async def test_the_readmes_examples_name_entities_the_unit_gets(hass: HomeAssistant, loaded: CalefaData) -> None:
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    examples = re.findall(r"entity_id: (\S+)\s+# your unit's (.+?)(?: sensor)?$", readme, re.MULTILINE)
+    assert examples
+    for entity_id, name in examples:
+        state = hass.states.get(entity_id)
+        assert state is not None, entity_id
+        assert state.attributes.get(ATTR_FRIENDLY_NAME) == f"Wavin Calefa II {name}", entity_id

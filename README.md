@@ -11,7 +11,7 @@ positions, states and alarms, and two settings: the room temperature and the hea
 
 - See the hot water, district heating and heating circuit temperatures in one place, with
   history.
-- Follow the cold water flow, the heating pressure and the valve positions.
+- Follow the cold water flow, the heating pressure and the valve openings.
 - Be told when the unit reports a warning, an error or a fault of a sensor or a motor.
 - Change the room temperature and the heat curve slope from an automation or your phone.
 
@@ -85,22 +85,24 @@ another unit answers.
 
 The device *Wavin Calefa II*, with its firmware and hardware version and serial number:
 
-- **Hot water**: its temperature and setpoint, the district heating supply and return
-  temperatures, the cold water temperature and flow, the valve position, the mode (schedule,
+- **Hot water**: its temperature and setpoint, the district heating inlet and return
+  temperatures, the cold water temperature and flow, the valve opening, the mode (schedule,
   adaptive schedule, eco, comfort), and as diagnostics the bypass and circulation temperatures,
   the circulation state and the boost pump mode.
-- **Heating**: the supply temperature and its target, the primary return temperature, the
-  pressure, the valve position, whether heating is active, and as diagnostics the offset, the
-  heat curve's minimum and maximum supply temperatures and the return limiter's temperatures.
+- **Heating**: the inlet temperature and its target, the primary return temperature, the
+  pressure, the valve opening, whether heating is active, and as diagnostics the offset, the
+  minimum and maximum inlet temperatures and the minimum and maximum return temperatures.
 - **Room temperatures**: the active target, and as diagnostics the eco, comfort and extra comfort
   temperatures.
 - **The outdoor temperature**; its filtered and averaged values are disabled by default.
 - **Settings**: the room temperature (10-30 °C) and the heat curve slope (0.1-4.0).
-- **Alarms**: the system's warning and error, low energy, hot water too hot, the hot water motor,
-  each temperature and flow sensor, and the pressure too high, too low or critically low.
+- **Alarms**: the system warning and error, low energy, the hot water temperature too high, the
+  hot water motor, each temperature and flow sensor, and the pressure too high, too low or
+  critically low.
 - Standby and vacation, and as diagnostics what hot water is excluded from.
-- Disabled by default: the thermistor inputs T1-T7, the regulator's settings, the Modbus mode,
-  the location name and codes the unit reports whose meanings are not known yet.
+- Disabled by default: the temperatures of the thermistor inputs T1-T7, the regulator's
+  settings, the Modbus mode, the location name and codes the unit reports whose meanings are not
+  known yet.
 
 Only what the unit's firmware is known to have is created. A value the unit no longer has is
 removed when the integration finds it gone.
@@ -137,7 +139,7 @@ automation:
   - alias: "District heating: error"
     triggers:
       - trigger: state
-        entity_id: binary_sensor.wavin_calefa_ii_error   # your unit's Error sensor
+        entity_id: binary_sensor.wavin_calefa_ii_system_error   # your unit's System error sensor
         to: "on"
     actions:
       - action: notify.notify
