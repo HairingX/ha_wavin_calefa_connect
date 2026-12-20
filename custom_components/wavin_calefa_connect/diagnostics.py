@@ -8,16 +8,28 @@ from enum import Enum
 from importlib import metadata
 from typing import Any, cast
 
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
-from wavin_calefa_connect import Client, DataValue, Key, Status, firmware_version
+from wavin_calefa_connect import (
+    Client,
+    DataValue,
+    Key,
+    PointKey,
+    Status,
+    firmware_version,
+    port_from_serial_number,
+)
 
 from .const import DOMAIN
-from .data import CalefaConfigEntry
+from .data import CalefaConfigEntry, value
 from .mapping import load_mappings
 
 REDACTED = "**REDACTED**"
+
+REDACTED_SETTINGS = (CONF_HOST, CONF_PORT)
+"""The settings that locate or identify the unit: its port holds the last digits of its serial
+number."""
 
 REDACTED_VALUES = ("serial_number", "location_name")
 """The keys whose values identify the unit or its owner; the serial number's prefix says only
@@ -33,7 +45,8 @@ async def async_get_config_entry_diagnostics(
     """The client's picture of the unit and the writes sent to it, without its address or
     identity.
 
-    The entry's unique id is left out: it is the unit's serial number. `writes` holds the latest
+    The entry's unique id is left out: it is the unit's serial number. `port_follows_serial_number`
+    says whether the port is 1 followed by the serial number's last four digits. `writes` holds the latest
     writes of each key, the newest last, each with how it ended and the first read of the key
     after it. `mappings` holds the unit's stored mappings, which never hold its serial number or
     its location's name.
@@ -48,10 +61,11 @@ async def async_get_config_entry_diagnostics(
             "version": entry.version,
             "minor_version": entry.minor_version,
             "data": {
-                key: REDACTED if key == CONF_HOST else setting
+                key: REDACTED if key in REDACTED_SETTINGS else setting
                 for key, setting in entry.data.items()
             },
         },
+        "port_follows_serial_number": _port_follows(client, entry.data[CONF_PORT]),
         "integration_version": None if integration.version is None else str(integration.version),
         "libraries": {name: _version(name) for name in LIBRARIES},
         "model": client.model.name,
@@ -111,6 +125,11 @@ def _hidden(key: str, found: dict[str, Any]) -> dict[str, Any]:
 def _plain(value: object) -> object:
     """`value` as JSON holds it: a state by its name."""
     return value.name if isinstance(value, Enum) else value
+
+
+def _port_follows(client: Client, port: int) -> bool | None:
+    number = value(client, PointKey.SERIAL_NUMBER)
+    return None if number is None else port == port_from_serial_number(number)
 
 
 def _version(name: str) -> str | None:

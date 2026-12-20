@@ -12,10 +12,14 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
-from wavin_calefa_connect import Client, Status, UnsupportedDeviceError
-from wavin_calefa_connect.testing import SimulatedModbusDevice
+from wavin_calefa_connect import Client, Status, UnsupportedDeviceError, port_from_serial_number
+from wavin_calefa_connect.testing import SERIAL_NUMBER, SimulatedModbusDevice
 
-from custom_components.wavin_calefa_connect.config_flow import SCHEMA, Unit
+from custom_components.wavin_calefa_connect.config_flow import (
+    SCHEMA,
+    Unit,
+    WavinCalefaConnectConfigFlow,
+)
 from custom_components.wavin_calefa_connect.const import CONF_UNIT_ID, DOMAIN
 from custom_components.wavin_calefa_connect.data import CalefaData
 
@@ -179,3 +183,94 @@ async def test_an_unexpected_error_is_logged_and_reported(
     result = await _submit(hass, flow, entry_data())
     assert result.get("errors") == {"base": "unknown"}
     assert "Unexpected error while connecting to the unit" in caplog.text
+
+
+async def _searched(hass: HomeAssistant, result: ConfigFlowResult) -> ConfigFlowResult:
+    """The form a search for the port returns to, once the search has ended."""
+    assert result.get("type") is FlowResultType.SHOW_PROGRESS
+    assert result.get("progress_action") == "finding_port"
+    assert result.get("description_placeholders") == {CONF_HOST: HOST}
+    await hass.async_block_till_done()
+    done = await _submit_nothing(hass, result["flow_id"])
+    return done
+
+
+async def _submit_nothing(hass: HomeAssistant, flow_id: str) -> ConfigFlowResult:
+    flow: Any = hass.config_entries.flow
+    result: ConfigFlowResult = await flow.async_configure(flow_id)
+    return result
+
+
+async def test_a_port_left_empty_is_searched_for_and_filled_in(hass: HomeAssistant) -> None:
+    flow = await _start(hass)
+    result = await _searched(hass, await _submit(hass, flow, {CONF_HOST: f" {HOST} ", CONF_UNIT_ID: 1}))
+    assert result.get("type") is FlowResultType.FORM
+    assert result.get("step_id") == "user"
+    assert result.get("errors") == {}
+    assert suggested_values(result) == {CONF_HOST: HOST, CONF_PORT: PORT, CONF_UNIT_ID: 1}
+    result = await _submit(hass, flow, entry_data())
+    assert result.get("type") is FlowResultType.CREATE_ENTRY
+    assert result.get("data") == entry_data()
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(hass.config_entries.async_entries(DOMAIN)[0].entry_id)
+
+
+async def test_the_port_found_is_1_followed_by_the_serial_numbers_last_four_digits() -> None:
+    assert port_from_serial_number(SERIAL_NUMBER) == PORT
+
+
+async def test_a_port_that_is_not_found_is_reported_and_can_be_entered(hass: HomeAssistant) -> None:
+    flow = await _start(hass)
+    result = await _submit(hass, flow, {CONF_HOST: "nothing.example", CONF_UNIT_ID: 1})
+    assert result.get("type") is FlowResultType.SHOW_PROGRESS
+    await hass.async_block_till_done()
+    result = await _submit_nothing(hass, flow)
+    assert result.get("step_id") == "user"
+    assert result.get("errors") == {"base": "port_not_found"}
+    assert suggested_values(result) == {CONF_HOST: "nothing.example", CONF_PORT: None, CONF_UNIT_ID: 1}
+
+
+async def test_a_search_that_fails_is_logged_and_reported(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def failing(host: str, unit_id: int) -> int | None:
+        raise RuntimeError("simulated")
+
+    monkeypatch.setattr(f"{FLOW}.search_port", failing)
+    flow = await _start(hass)
+    result = await _submit(hass, flow, {CONF_HOST: HOST, CONF_UNIT_ID: 1})
+    await hass.async_block_till_done()
+    result = await _submit_nothing(hass, flow)
+    assert result.get("errors") == {"base": "unknown"}
+    assert "Unexpected error while searching for the unit's port" in caplog.text
+
+
+async def test_an_empty_host_without_a_port_is_refused_before_anything_is_sent(
+    hass: HomeAssistant, simulated_link: list[Client]
+) -> None:
+    flow = await _start(hass)
+    result = await _submit(hass, flow, {CONF_HOST: "  ", CONF_UNIT_ID: 1})
+    assert result.get("errors") == {CONF_HOST: "invalid_host"}
+    assert simulated_link == []
+
+
+async def test_reconfigure_searches_for_a_port_left_empty(
+    hass: HomeAssistant, loaded: CalefaData, config_entry: MockConfigEntry
+) -> None:
+    hass.config_entries.async_update_entry(config_entry, data={**config_entry.data, CONF_PORT: 1})
+    result = await config_entry.start_reconfigure_flow(hass)
+    result = await _searched(hass, await _submit(hass, result["flow_id"], {CONF_HOST: HOST, CONF_UNIT_ID: 1}))
+    assert result.get("step_id") == "reconfigure"
+    assert suggested_values(result)[CONF_PORT] == PORT
+    result = await _submit(hass, result["flow_id"], entry_data())
+    assert result.get("reason") == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert config_entry.data[CONF_PORT] == PORT
+
+
+async def test_the_search_step_without_a_search_ends_the_flow(hass: HomeAssistant) -> None:
+    flow = WavinCalefaConnectConfigFlow()
+    flow.hass = hass
+    result = await flow.async_step_find_port()
+    assert result.get("type") is FlowResultType.ABORT
+    assert result.get("reason") == "unknown"
