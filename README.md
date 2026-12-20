@@ -117,6 +117,11 @@ an entity when its value changes:
   temperatures, flow and pressure, then settings, and the other alarms least often. Versions and
   the serial number are read once, when the integration starts. When the warning or the error
   changes, the alarms are read at once.
+- When the warning or the error turns on and no known alarm turned on with it, the fault is one
+  whose bit is not known yet. Then every address the unit's firmware is known to have is read, and
+  once more when the fault clears, so that what came and went with it can be told (see Unknown
+  faults below). To compare with, the same is read whenever neither the warning nor the error
+  shows: when the integration starts and each time they clear.
 - Only what an enabled entity shows is read. Enabling an entity starts reading its value.
 - A change made in Home Assistant is read back from the unit, so the entity shows what the unit
   holds.
@@ -204,14 +209,43 @@ every value the scans read; never the unit's address, serial number or location 
 - **A value is missing or looks wrong.** [Map the unit](#map-the-unit) and send us the result.
 - Anything else: download the diagnostics and a debug log (below) and open an issue.
 
+## Unknown faults
+
+Not every fault the unit can report has a known alarm bit, so some show only as the system warning
+or error. For each such fault, the integration keeps what changed with it: the addresses whose
+value differed while the fault showed from both the read before it and the read after it. Those
+back at their value from before the fault come first, as a value that only drifts seldom returns.
+When the fault clears, the log says at the level *info* which addresses they were, such as
+`discrete_input 7305: 0 -> 1 -> 0`; enable debug logging (below) to see it. The diagnostics hold
+the latest 20 faults under `unknown_alarms`, with every candidate, the fault still showing, if
+any, and the latest read to compare with. Attach the diagnostics to an issue, so the fault can get
+an alarm entity of its own.
+
+- Only a rise of the warning or the error starts the reads. A fault that turns on while the same
+  summary already shows is not seen, nor one that turns on and clears between two reads of the
+  summary.
+- A fault that turns on together with any known alarm is taken as that alarm's.
+- A second fault that turns on while an unknown one shows is not read on its own; it is kept with
+  the first if it clears with it.
+- A fault that shows when the integration starts or reloads, with no known alarm on, is taken as
+  unknown, with no read before it: everything that changed when it cleared is kept. A fault that
+  shows across a restart is closed when it clears after it.
+- If the unit does not answer when the fault clears, the clearing is read at the next change of
+  the warning or the error; should the fault return first, it is not kept.
+- What changed with a fault is only a candidate: a value that happened to change at the same times
+  is kept too.
+- The serial number, the network address and the location name are never read here.
+- With **Enable polling for changes** turned off, nothing is watched.
+
 ## Diagnostics and debug logging
 
 - **Download diagnostics** from the integration's menu: the integration's and its libraries'
   versions; the unit's model and firmware; every value the unit reports, with its quality, its raw
   registers, how certain it is, when it was read and how many reads of it have failed in a row;
   under `writes`, the latest writes of each setting; how the link answers; whether the port
-  follows the serial number; and under `mappings` the unit's mappings. The address, port,
-  serial number and location name are left out.
+  follows the serial number; under `mappings` the unit's mappings; and under `unknown_alarms`
+  what changed with the faults no known alarm explains. The address, port, serial number, the
+  unit's network address and location name are left out.
 - **Enable debug logging** from the same menu to log the integration and the libraries it uses.
 
 ## Known limits
@@ -224,14 +258,15 @@ every value the scans read; never the unit's address, serial number or location 
   Changing the heat curve slope over Modbus TCP has not been tried yet; that the unit takes it is
   known from a report over its RS-485 port.
 - The display's warning "pressure critically low" turns on the system warning, but which alarm bit
-  carries it is not known yet, so no alarm entity of its own shows it.
+  carries it is not known yet, so no alarm entity of its own shows it. What changes with it is
+  kept as an unknown fault (above).
 - The hot water setpoint is shown, not changed.
 
 ## Removing the integration
 
 Settings > Devices & services > Wavin Calefa Connect > the three dots > Delete. Uninstall it in
 HACS, or delete `custom_components/wavin_calefa_connect`, and restart Home Assistant. The unit's
-mappings are deleted with the entry.
+mappings and its unknown faults are deleted with the entry.
 
 ## Disclaimer
 

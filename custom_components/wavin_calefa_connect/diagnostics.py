@@ -1,6 +1,6 @@
 """What a bug report needs to show the unit works: the versions, the unit's model and firmware,
 every value with its quality, what is missing, the latest writes with how each ended, how the link
-answers, and the unit's mappings."""
+answers, the unit's mappings, and the faults no known alarm explained."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from wavin_calefa_connect import (
 from .const import DOMAIN
 from .data import CalefaConfigEntry, value
 from .mapping import load_mappings
+from .unknown_alarms import load_unknown_alarms
 
 REDACTED = "**REDACTED**"
 
@@ -48,8 +49,9 @@ async def async_get_config_entry_diagnostics(
     The entry's unique id is left out: it is the unit's serial number. `port_follows_serial_number`
     says whether the port is 1 followed by the serial number's last four digits. `writes` holds the latest
     writes of each key, the newest last, each with how it ended and the first read of the key
-    after it. `mappings` holds the unit's stored mappings, which never hold its serial number or
-    its location's name.
+    after it. `mappings` holds the unit's stored mappings, and `unknown_alarms` the faults no known
+    alarm bit explained, with what came and went with each; neither holds the unit's serial number,
+    its network address or its location's name.
     """
     client = entry.runtime_data.client
     integration = await async_get_integration(hass, DOMAIN)
@@ -91,6 +93,7 @@ async def async_get_config_entry_diagnostics(
         },
         "link": link,
         "mappings": await load_mappings(hass, entry.entry_id),
+        "unknown_alarms": await load_unknown_alarms(hass, entry.entry_id),
     }
 
 

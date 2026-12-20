@@ -471,7 +471,7 @@ async def test_the_scans_read_no_coil_which_the_unit_refuses(
     assert all(request.function is not FunctionCode.READ_COILS for request in unit.requests)
 
 
-async def test_the_serial_number_and_the_location_name_are_never_stored(
+async def test_the_serial_number_the_network_address_and_the_location_name_are_never_stored(
     hass: HomeAssistant,
     loaded: CalefaData,
     config_entry: MockConfigEntry,
@@ -481,6 +481,7 @@ async def test_the_serial_number_and_the_location_name_are_never_stored(
 
     def change() -> None:
         unit.input_registers[16] += 1
+        unit.input_registers[18] += 1
         unit.holding_registers[10] += 1
 
     result = await _test(hass, found["flow_id"], "Identity", change=change)
@@ -494,12 +495,13 @@ async def test_the_serial_number_and_the_location_name_are_never_stored(
     await _read(hass, await _options(hass).async_configure(send["flow_id"], {}))
     [stored] = await load_mappings(hass, config_entry.entry_id)
     for snapshot in (stored["baseline"], stored["readings"][0]["read"], stored["final"]["snapshot"]):
-        assert all(snapshot["values"]["input"][str(n)] == REDACTED for n in (15, 16))
+        assert all(snapshot["values"]["input"][str(n)] == REDACTED for n in (15, 16, 17, 18))
         assert all(snapshot["values"]["holding"][str(n)] == REDACTED for n in range(10, 26))
         assert snapshot["values"]["input"]["14"] == unit.input_registers[14]
     assert stored["steps"][0]["changes"] == [
         {"space": "holding", "number": 10, "before": REDACTED, "after": REDACTED, "bits": []},
         {"space": "input", "number": 16, "before": REDACTED, "after": REDACTED, "bits": []},
+        {"space": "input", "number": 18, "before": REDACTED, "after": REDACTED, "bits": []},
     ]
     assert str(SERIAL_NUMBER) not in json.dumps(stored)
 

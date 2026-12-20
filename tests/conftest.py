@@ -157,11 +157,13 @@ def config_entry() -> MockConfigEntry:
 async def loaded(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> AsyncIterator[CalefaData]:
-    """The config entry, set up; unloaded again after the test."""
+    """The config entry, set up, with what its start read done; unloaded again after the test."""
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     data: CalefaData = config_entry.runtime_data
+    assert data.unknown_alarms is not None
+    await data.unknown_alarms.async_idle()
     yield data
     await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
