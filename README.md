@@ -97,8 +97,9 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
 - **The outdoor temperature**; its filtered and averaged values are disabled by default.
 - **Settings**: the room temperature (10-30 °C) and the heat curve slope (0.1-4.0).
 - **Alarms**: the system warning and error, low energy, the hot water temperature too high, the
-  hot water motor, each temperature and flow sensor, and the pressure too high, too low or
-  critically low.
+  hot water and heating motors, each temperature, pressure and flow sensor, the pressure too high,
+  too low, critically low or missing on the secondary side, frost protection of the district
+  heating and heating inlets, and the heating's high-temperature cut-off.
 - Standby and vacation, and as diagnostics what hot water is excluded from.
 - Disabled by default: the temperatures of the thermistor inputs T1-T7, the regulator's
   settings, the Modbus mode, the location name and codes the unit reports whose meanings are not
