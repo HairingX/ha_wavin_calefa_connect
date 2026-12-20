@@ -220,8 +220,11 @@ every value the scans read; never the unit's address, serial number or location 
   readings of real units, and some only from reports; the codes whose meanings are not known yet
   are shown as numbers.
 - Which alarm carries each fault code the display shows is not known yet.
-- Changing the room temperature and the heat curve slope over Modbus TCP has not been tried on
-  a unit yet; that the unit takes them is known from a report over its RS-485 port.
+- Changing the room temperature over Modbus TCP has been tried on a unit, and the unit follows it.
+  Changing the heat curve slope over Modbus TCP has not been tried yet; that the unit takes it is
+  known from a report over its RS-485 port.
+- The display's warning "pressure critically low" turns on the system warning, but which alarm bit
+  carries it is not known yet, so no alarm entity of its own shows it.
 - The hot water setpoint is shown, not changed.
 
 ## Removing the integration
