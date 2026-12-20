@@ -13,7 +13,14 @@ import pytest
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
-from wavin_calefa_connect import Client, Clock, Level, create_client_on
+from wavin_calefa_connect import (
+    Client,
+    Clock,
+    Level,
+    ModbusConnection,
+    create_client_on,
+    find_port,
+)
 from wavin_calefa_connect.testing import (
     SERIAL_NUMBER,
     SERIAL_NUMBER_PREFIX,
@@ -28,8 +35,9 @@ from custom_components.wavin_calefa_connect.data import CalefaData
 
 HOST = "calefa.example"
 """The address the simulated unit answers at; any other host answers nothing."""
-PORT = 12345
-"""An example of the port of its own a unit serves Modbus TCP on."""
+PORT = 15678
+"""The port of its own the simulated unit serves Modbus TCP on: 1 followed by the last four digits
+of its serial number."""
 UNIQUE_ID = f"{SERIAL_NUMBER_PREFIX}-{SERIAL_NUMBER}"
 DEVICE = "wavin_calefa_ii"
 """The start of every entity id: the device's name."""
@@ -103,6 +111,20 @@ def simulated_link(
 
     monkeypatch.setattr(
         "custom_components.wavin_calefa_connect.data.create_client", create_client
+    )
+
+    def connection(host: str, port: int) -> ModbusConnection:
+        if host == HOST and port == PORT:
+            return gateway
+        refused = SimulatedModbusGateway({})
+        refused.link_down = True
+        return refused
+
+    async def find_simulated_port(host: str, *, unit_id: int) -> int | None:
+        return await find_port(host, unit_id=unit_id, connection=connection)
+
+    monkeypatch.setattr(
+        "custom_components.wavin_calefa_connect.data.find_port", find_simulated_port
     )
     return made
 

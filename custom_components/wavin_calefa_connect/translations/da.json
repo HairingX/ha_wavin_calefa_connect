@@ -11,7 +11,7 @@
         },
         "data_description": {
           "host": "Calefaens IP-adresse eller værtsnavn.",
-          "port": "Calefaens Modbus TCP-port. Hver enhed har sin egen port, ikke 502.",
+          "port": "Calefaens egen Modbus TCP-port, ikke 502: sandsynligvis 1 efterfulgt af de sidste fire cifre i dens serienummer, fx 15678 for serienummer 12345678. Lad feltet stå tomt for at få den søgt frem.",
           "unit_id": "Det Modbus unit-ID, Calefaen svarer på."
         }
       },
@@ -25,16 +25,20 @@
         },
         "data_description": {
           "host": "Calefaens IP-adresse eller værtsnavn.",
-          "port": "Calefaens Modbus TCP-port. Hver enhed har sin egen port, ikke 502.",
+          "port": "Calefaens egen Modbus TCP-port, ikke 502: sandsynligvis 1 efterfulgt af de sidste fire cifre i dens serienummer, fx 15678 for serienummer 12345678. Lad feltet stå tomt for at få den søgt frem.",
           "unit_id": "Det Modbus unit-ID, Calefaen svarer på."
         }
       }
+    },
+    "progress": {
+      "finding_port": "Søger Calefaen på portene fra 10000 til 19999 på {host}. Det tager fra sekunder til et par minutter; kun dens identitet læses."
     },
     "error": {
       "cannot_connect": "Intet svarede på denne adresse, port og unit-ID.",
       "unsupported_device": "Enheden, der svarede, er ikke en understøttet Calefa.",
       "no_serial_number": "Enheden gav intet serienummer, så den kan ikke skelnes fra andre.",
       "invalid_host": "Angiv en vært.",
+      "port_not_found": "Ingen port fra 10000 til 19999 svarede som en Wavin-enhed på denne adresse. Tjek adressen, eller angiv porten.",
       "unknown": "Uventet fejl; se loggen."
     },
     "abort": {

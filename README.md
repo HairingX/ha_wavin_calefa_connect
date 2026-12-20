@@ -30,9 +30,9 @@ positions, states and alarms, and two settings: the room temperature and the hea
 - A network cable in the LAN port under the Calefa's display. The unit then gets an address over
   DHCP and serves Modbus TCP, unit ID `1`, on a port of its own - not `502`. Give it a fixed
   address in your router.
-- The unit's Modbus TCP port. Wavin does not publish it. On the unit read so far it was between
-  10000 and 19999, found by scanning the unit's open ports, such as with
-  `nmap -p 10000-19999 <address>`, and it stayed the same across a firmware update.
+- The unit's Modbus TCP port. Wavin does not publish it, and each unit has its own. On the unit
+  read so far it is 1 followed by the last four digits of its serial number, such as `15678` for
+  serial number 12345678. Leave the port empty at setup, and the integration searches for it.
 
 ## Installation
 
@@ -68,8 +68,13 @@ Select the button, or go to Settings > Devices & services > Add integration >
 | Field | |
 |---|---|
 | Host | The unit's IP address or host name. |
-| Port | The unit's Modbus TCP port (see Requirements). |
+| Port | The unit's Modbus TCP port (see Requirements). Leave it empty to have it searched for. |
 | Unit ID | The Modbus unit ID; `1`. |
+
+**Leaving the port empty** searches the ports from 10000 to 19999 at the host for a Wavin unit,
+several at once; on a port that answers, only the unit's identity is read. That takes from seconds
+to a few minutes. The form then comes back with the port found filled in: check it and submit. If
+no port answers, the form says so, and you can enter it yourself.
 
 The unit is recognised by its **serial number**, not its address. When it gets a new address or
 port, **reconfigure** the entry (Settings > Devices & services > Wavin Calefa Connect > the three
@@ -185,7 +190,11 @@ every value the scans read; never the unit's address, serial number or location 
 ## Troubleshooting
 
 - **"Nothing answered at this address, port and unit ID."** Check the network cable in the LAN
-  port, the unit's current address, and its port (see Requirements).
+  port, the unit's current address, and its port (see Requirements), or leave the port empty to
+  have it searched for.
+- **"No port from 10000 to 19999 answered as a Wavin unit."** Check the address and the network
+  cable. A firewall between Home Assistant and the unit, such as between two VLANs, must let the
+  ports from 10000 to 19999 through for the search, or the unit's own port once it is known.
 - **The unit got a new address.** Reconfigure the entry (see Setup).
 - **"The Calefa did not accept the change."** The unit refused the write, or did not answer it.
   Please open an issue with the diagnostics, which hold the latest writes (see Known limits).
@@ -197,8 +206,9 @@ every value the scans read; never the unit's address, serial number or location 
 - **Download diagnostics** from the integration's menu: the integration's and its libraries'
   versions; the unit's model and firmware; every value the unit reports, with its quality, its raw
   registers, how certain it is, when it was read and how many reads of it have failed in a row;
-  under `writes`, the latest writes of each setting; how the link answers; and under `mappings`
-  the unit's mappings. The address, serial number and location name are left out.
+  under `writes`, the latest writes of each setting; how the link answers; whether the port
+  follows the serial number; and under `mappings` the unit's mappings. The address, port,
+  serial number and location name are left out.
 - **Enable debug logging** from the same menu to log the integration and the libraries it uses.
 
 ## Known limits

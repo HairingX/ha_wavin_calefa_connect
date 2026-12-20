@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from homeassistant.config_entries import ConfigEntry
 
-from wavin_calefa_connect import Client, Key, create_client
+from wavin_calefa_connect import Client, Key, create_client, find_port
 
 type CalefaConfigEntry = ConfigEntry[CalefaData]
 
@@ -27,6 +27,11 @@ class CalefaData:
 def new_client(host: str, port: int, unit_id: int) -> Client:
     """A client for the unit at `host`, not yet connected."""
     return create_client(host=host, port=port, unit_id=unit_id)
+
+
+async def search_port(host: str, unit_id: int) -> int | None:
+    """The lowest port at `host` on which a Wavin unit answers, or None; it only reads."""
+    return await find_port(host, unit_id=unit_id)
 
 
 def value[T](client: Client, key: Key[T]) -> T | None:
