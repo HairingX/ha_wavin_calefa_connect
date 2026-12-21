@@ -40,6 +40,11 @@ UNKNOWN_BIT = 7305
 """A discrete input the unit has that no point reads."""
 PRESSURE = 7310
 """The input register of the heating pressure, in hundredths of a bar."""
+PRESSURE_ALARM = 7308
+"""The discrete input of the warning "heating pressure critically low", which the simulated unit
+shows."""
+FAULT_CODE = 10670
+"""The input register of the code the display shows."""
 
 
 @pytest.fixture
@@ -47,6 +52,8 @@ def unit() -> SimulatedModbusDevice:
     """A unit that shows no warning, and the pressure of a full heating circuit."""
     found = simulated_unit()
     found.discrete_inputs[1] = 0
+    found.discrete_inputs[PRESSURE_ALARM] = 0
+    found.input_registers[FAULT_CODE] = 0
     found.input_registers[PRESSURE] = 120
     return found
 

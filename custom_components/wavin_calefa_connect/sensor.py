@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -20,6 +20,7 @@ from wavin_calefa_connect import (
     BoostPumpMode,
     CirculationState,
     DhwMode,
+    FaultCode,
     Key,
     ModbusMode,
     PointKey,
@@ -34,7 +35,17 @@ PARALLEL_UPDATES = 0
 
 @dataclass(frozen=True, kw_only=True)
 class CalefaSensorDescription(CalefaEntityDescription, SensorEntityDescription):
-    """A sensor of one point."""
+    """A sensor of one point.
+
+    `meanings` shows a code the point holds as the name of its meaning, and a code it does not
+    name as `UNKNOWN_CODE`.
+    """
+
+    meanings: type[IntEnum] | None = None
+
+
+UNKNOWN_CODE = "unknown_code"
+"""The state of a code whose meaning is not known; "unknown" is Home Assistant's own state."""
 
 
 def _enum(
@@ -75,6 +86,18 @@ def _reading(
     )
 
 
+def _meaning(key: str, point: Key[Any], meanings: type[IntEnum]) -> CalefaSensorDescription:
+    """What a code the point holds means, by name; translated, as any state."""
+    return CalefaSensorDescription(
+        key=key,
+        translation_key=key,
+        point=point,
+        meanings=meanings,
+        device_class=SensorDeviceClass.ENUM,
+        options=[*(meaning.name.lower() for meaning in meanings), UNKNOWN_CODE],
+    )
+
+
 def _code(point: Key[Any], *, enabled: bool = True) -> CalefaSensorDescription:
     """A number the unit reports for a state whose meanings are not known."""
     return _reading(point, None, diagnostic=True, enabled=enabled, measurement=False)
@@ -88,6 +111,8 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _reading(PointKey.OUTDOOR_TEMP_FILTERED, _TEMPERATURE, enabled=False),
     _reading(PointKey.OUTDOOR_TEMP_AVERAGED, _TEMPERATURE, enabled=False),
     _enum(PointKey.MODBUS_MODE, ModbusMode, diagnostic=True, enabled=False),
+    _meaning("active_fault", PointKey.ACTIVE_FAULT_CODE, FaultCode),
+    _reading(PointKey.ACTIVE_FAULT_CODE, None, measurement=False),
     CalefaSensorDescription(
         key=str(PointKey.LOCATION_NAME),
         translation_key=str(PointKey.LOCATION_NAME),
@@ -166,9 +191,13 @@ class CalefaSensor(CalefaEntity, SensorEntity):
         super().__init__(data, description)
 
     def _show(self) -> None:
-        """The point's value; a state as its lower-case name."""
+        """The point's value; a state as its lower-case name, as is a code with a meaning."""
         value = self._current()
-        if isinstance(value, IntEnum):
+        meanings = cast(CalefaSensorDescription, self.entity_description).meanings
+        if meanings is not None and isinstance(value, int) and not isinstance(value, bool):
+            known = {int(meaning): meaning for meaning in meanings}
+            self._attr_native_value = known[value].name.lower() if value in known else UNKNOWN_CODE
+        elif isinstance(value, IntEnum):
             self._attr_native_value = value.name.lower()
         elif isinstance(value, int | float | str) and not isinstance(value, bool):
             self._attr_native_value = value

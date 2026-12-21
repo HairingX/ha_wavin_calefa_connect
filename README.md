@@ -96,10 +96,15 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
   temperatures.
 - **The outdoor temperature**; its filtered and averaged values are disabled by default.
 - **Settings**: the room temperature (10-30 °C) and the heat curve slope (0.1-4.0).
-- **Alarms**: the system warning and error, low energy, the hot water temperature too high, the
-  hot water and heating motors, each temperature, pressure and flow sensor, the pressure too high,
-  too low, critically low or missing on the secondary side, frost protection of the district
-  heating and heating inlets, and the heating's high-temperature cut-off.
+- **The active fault**: what is wrong, in Home Assistant's language ("Heating circuit pressure
+  critically low"), and the code the display shows for it (45); "No fault" and 0 while none
+  shows. A code whose meaning is not known shows as "Unknown fault"
+  beside its number. The meanings are those of Wavin's installer guide.
+- **Alarms**: the system warning and error, the heating pressure critically low, low energy, the
+  hot water temperature too high, the hot water and heating motors, each temperature, pressure
+  and flow sensor, the pressure too high, too low, critically low or missing on the secondary
+  side, frost protection of the district heating and heating inlets, and the heating's
+  high-temperature cut-off.
 - Standby and vacation, and as diagnostics what hot water is excluded from.
 - Disabled by default: the temperatures of the thermistor inputs T1-T7, the regulator's
   settings, the Modbus mode, the location name and codes the unit reports whose meanings are not
@@ -138,7 +143,28 @@ What an entity shows:
 
 ## Examples
 
-Be told when the unit reports an error:
+Be told what is wrong when the unit shows a fault:
+
+```yaml
+automation:
+  - alias: "District heating: fault"
+    triggers:
+      - trigger: state
+        entity_id: sensor.wavin_calefa_ii_active_fault   # your unit's Active fault sensor
+        not_from: ["unknown", "unavailable"]   # not again when Home Assistant starts
+        not_to: ["none", "unknown", "unavailable"]
+    actions:
+      - action: notify.notify
+        data:
+          message: >-
+            The Calefa shows fault {{ states('sensor.wavin_calefa_ii_active_fault_code') }}:
+            {{ state_translated('sensor.wavin_calefa_ii_active_fault') }}
+```
+
+`state_translated` gives the text in Home Assistant's language (Settings > System > General), not
+in the language of the phone the message goes to.
+
+Be told when the unit reports an error, whatever it is:
 
 ```yaml
 automation:
@@ -253,13 +279,14 @@ an alarm entity of its own.
 - Wavin publishes no register map for the Calefa II. What each value means is known from
   readings of real units, and some only from reports; the codes whose meanings are not known yet
   are shown as numbers.
-- Which alarm carries each fault code the display shows is not known yet.
+- Which alarm carries each fault code the display shows is known only for some: 28 (outdoor
+  sensor), 29 (high-temperature cut-off) and 45 (heating pressure critically low).
+- The active fault has been seen holding warning 45 only. That it holds the display's other
+  codes, errors included, is expected, not yet seen. Codes 10-20 and 31-44 are not in Wavin's
+  guide and show as an unknown fault.
 - Changing the room temperature over Modbus TCP has been tried on a unit, and the unit follows it.
   Changing the heat curve slope over Modbus TCP has not been tried yet; that the unit takes it is
   known from a report over its RS-485 port.
-- The display's warning "pressure critically low" turns on the system warning, but which alarm bit
-  carries it is not known yet, so no alarm entity of its own shows it. What changes with it is
-  kept as an unknown fault (above).
 - The hot water setpoint is shown, not changed.
 
 ## Removing the integration

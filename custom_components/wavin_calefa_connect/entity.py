@@ -53,7 +53,7 @@ class CalefaEntity(Entity):
         self.entity_description = description
         self._client = data.client
         self._key = description.point
-        self._attr_unique_id = f"{data.serial_number}_{description.point}"
+        self._attr_unique_id = f"{data.serial_number}_{description.key}"
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, data.serial_number)})
         data.unique_ids.add(self._attr_unique_id)
         self._added = False

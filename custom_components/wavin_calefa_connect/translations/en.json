@@ -147,6 +147,9 @@
       },
       "return_limiter_priority": {
         "name": "Return limiter priority"
+      },
+      "heating_pressure_critically_low": {
+        "name": "Heating pressure critically low"
       }
     },
     "number": {
@@ -326,6 +329,36 @@
           "low": "Low",
           "high": "High"
         }
+      },
+      "active_fault": {
+        "name": "Active fault",
+        "state": {
+          "none": "No fault",
+          "hot_water_sensor_failure": "Hot water temperature sensor failed",
+          "cold_water_sensor_failure": "Cold water temperature sensor failed",
+          "district_heating_inlet_sensor_failure": "District heating inlet sensor failed",
+          "district_heating_return_sensor_failure": "District heating return sensor failed",
+          "flow_sensor_failure": "Flow sensor failed",
+          "hot_water_motor_failure": "Hot water valve motor or valve failed",
+          "hot_water_motor_stuck": "Hot water valve motor stuck",
+          "district_heating_frost_protection": "Frost protection on: the district heating or hot water is close to freezing",
+          "low_energy": "Not enough heat from the district heating for the hot water",
+          "heating_inlet_sensor_failure": "Heating inlet temperature sensor failed",
+          "heating_motor_failure": "Heating valve motor failed",
+          "heating_motor_stuck": "Heating valve motor stuck",
+          "heating_pump_no_feedback": "Heating circulation pump gives no correct feedback",
+          "heating_pump_failure": "Heating circulation pump reports a fault",
+          "heating_return_sensor_failure": "Heating return temperature sensor failed",
+          "pressure_sensor_failure": "Pressure sensor failed",
+          "outdoor_sensor_failure": "Outdoor temperature sensor failed",
+          "heating_high_temp_cutoff": "Heating inlet too hot: the high-temperature cut-off has tripped",
+          "heating_frost_protection": "Frost protection on: the heating inlet is close to freezing",
+          "heating_pressure_critically_low": "Heating circuit pressure critically low",
+          "unknown_code": "Unknown fault (see the fault code)"
+        }
+      },
+      "active_fault_code": {
+        "name": "Active fault code"
       }
     }
   },

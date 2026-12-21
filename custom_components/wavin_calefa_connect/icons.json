@@ -12,6 +12,15 @@
       "heat_curve_slope": { "default": "mdi:chart-bell-curve-cumulative" }
     },
     "sensor": {
+      "active_fault": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
+      },
+      "active_fault_code": {
+        "default": "mdi:numeric"
+      },
       "dhw_mode": {
         "default": "mdi:water-boiler",
         "state": {
