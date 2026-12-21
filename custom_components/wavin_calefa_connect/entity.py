@@ -32,6 +32,20 @@ def present[D: CalefaEntityDescription](
     return [description for description in descriptions if data.client.has(description.point)]
 
 
+def writable[D: CalefaEntityDescription](
+    data: CalefaData, descriptions: Iterable[D]
+) -> list[D]:
+    """The descriptions of the points the unit has and can be written."""
+    return [
+        description for description in descriptions if data.client.can_write(description.point)
+    ]
+
+
+def unique_id(data: CalefaData, description: CalefaEntityDescription) -> str:
+    """The unique id of the entity `description` describes: it never changes."""
+    return f"{data.serial_number}_{description.key}"
+
+
 def usable(current: DataValue[Any] | None) -> bool:
     """Whether a value was read and its quality has something to show: a reading, that there is
     none, or the last good one."""
@@ -53,9 +67,8 @@ class CalefaEntity(Entity):
         self.entity_description = description
         self._client = data.client
         self._key = description.point
-        self._attr_unique_id = f"{data.serial_number}_{description.key}"
+        self._attr_unique_id = unique_id(data, description)
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, data.serial_number)})
-        data.unique_ids.add(self._attr_unique_id)
         self._added = False
         self._changed()
 

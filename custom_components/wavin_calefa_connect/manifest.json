@@ -9,6 +9,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/HairingX/ha_wavin_calefa_connect/issues",
   "loggers": ["event_connect", "modbus_event_connect", "pymodbus", "wavin_calefa_connect"],
-  "requirements": ["wavin_calefa_connect==0.0.3", "modbus_event_connect==0.11.2"],
+  "requirements": ["wavin_calefa_connect==0.0.4", "modbus_event_connect==0.11.2"],
   "version": "0.0.0"
 }

@@ -2,14 +2,28 @@
   "entity": {
     "binary_sensor": {
       "heating_active": { "default": "mdi:radiator" },
-      "standby_enable": { "default": "mdi:power-sleep" },
-      "vacation_enable": { "default": "mdi:airplane" },
-      "dhw_block_request": { "default": "mdi:water-off" },
       "dhw_circulation_pump_present": { "default": "mdi:pump" }
     },
     "number": {
       "room_temp_set": { "default": "mdi:home-thermometer" },
-      "heat_curve_slope": { "default": "mdi:chart-bell-curve-cumulative" }
+      "room_temp_eco": { "default": "mdi:leaf" },
+      "room_temp_comfort": { "default": "mdi:sofa" },
+      "room_temp_extra_comfort": { "default": "mdi:sofa-single" },
+      "heat_curve_slope": { "default": "mdi:chart-bell-curve-cumulative" },
+      "heat_curve_supply_min": { "default": "mdi:thermometer-chevron-down" },
+      "heat_curve_supply_max": { "default": "mdi:thermometer-chevron-up" },
+      "return_limiter_max_temp": { "default": "mdi:thermometer-chevron-up" }
+    },
+    "select": {
+      "dhw_mode": {
+        "default": "mdi:water-boiler",
+        "state": {
+          "schedule": "mdi:calendar-clock",
+          "schedule_adaptive": "mdi:calendar-sync",
+          "eco": "mdi:leaf",
+          "comfort": "mdi:sofa"
+        }
+      }
     },
     "sensor": {
       "active_fault": {
@@ -20,15 +34,6 @@
       },
       "active_fault_code": {
         "default": "mdi:numeric"
-      },
-      "dhw_mode": {
-        "default": "mdi:water-boiler",
-        "state": {
-          "schedule": "mdi:calendar-clock",
-          "schedule_adaptive": "mdi:calendar-sync",
-          "eco": "mdi:leaf",
-          "comfort": "mdi:sofa"
-        }
       },
       "dhw_circulation_state": { "default": "mdi:sync" },
       "dhw_boost_pump_mode": { "default": "mdi:pump" },
@@ -42,6 +47,12 @@
       "room_temp_target_active": { "default": "mdi:home-thermometer" },
       "heating_supply_temp": { "default": "mdi:radiator" },
       "heating_supply_temp_target": { "default": "mdi:radiator" }
+    },
+    "switch": {
+      "standby_enable": { "default": "mdi:power-sleep" },
+      "vacation_enable": { "default": "mdi:airplane" },
+      "dhw_block_request": { "default": "mdi:water-off", "state": { "off": "mdi:water" } },
+      "return_limiter_priority": { "default": "mdi:priority-high" }
     }
   }
 }

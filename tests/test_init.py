@@ -18,6 +18,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from wavin_calefa_connect import Client, PollRate, Status, UnsupportedDeviceError
 from wavin_calefa_connect.testing import (
     FakeClock,
+    FunctionCode,
     SimulatedModbusDevice,
     SimulatedModbusGateway,
 )
@@ -367,3 +368,78 @@ async def test_a_disabled_entity_the_unit_still_has_is_kept(
     await hass.async_block_till_done()
     kept = entity_registry.async_get(f"sensor.{DEVICE}_t1_temperature")
     assert kept is not None and kept.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
+
+@pytest.mark.parametrize(("old", "new", "point"), [
+    ("binary_sensor", "switch", "standby_enable"),
+    ("sensor", "select", "dhw_mode"),
+    ("sensor", "number", "heat_curve_supply_max"),
+])
+async def test_the_entity_of_a_point_now_shown_in_another_domain_is_removed(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    old: str,
+    new: str,
+    point: str,
+) -> None:
+    """The unique id stays the point's, so only the domain tells the old entity from the new."""
+    config_entry.add_to_hass(hass)
+    unique_id = f"{UNIQUE_ID}_{point}"
+    stale = entity_registry.async_get_or_create(
+        old, DOMAIN, unique_id, config_entry=config_entry
+    ).entity_id
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert entity_registry.async_get(stale) is None
+    assert entity_registry.async_get_entity_id(old, DOMAIN, unique_id) is None
+    assert entity_registry.async_get_entity_id(new, DOMAIN, unique_id) is not None
+    await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_the_entities_of_a_platform_that_fails_to_set_up_are_kept(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    standby = entity_registry.async_get_entity_id("switch", DOMAIN, f"{UNIQUE_ID}_standby_enable")
+    assert standby is not None
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    async def fail(*_: object) -> None:
+        raise RuntimeError("simulated")
+
+    monkeypatch.setattr("custom_components.wavin_calefa_connect.switch.async_setup_entry", fail)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert "simulated" in caplog.text
+    assert entity_registry.async_get(standby) is not None
+    assert entity_registry.async_get(OUTDOOR) is not None
+    await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+_READS = frozenset({
+    FunctionCode.READ_DISCRETE_INPUTS,
+    FunctionCode.READ_HOLDING_REGISTERS,
+    FunctionCode.READ_INPUT_REGISTERS,
+})
+
+
+async def test_setup_and_reload_write_nothing_to_the_unit(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    config_entry: MockConfigEntry,
+    unit: SimulatedModbusDevice,
+) -> None:
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert unit.requests
+    assert {request.function for request in unit.requests} <= _READS

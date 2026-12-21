@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import re
 from pathlib import Path
@@ -9,10 +10,13 @@ from typing import Any
 
 import pytest
 from homeassistant.components.number.const import ATTR_VALUE, SERVICE_SET_VALUE
+from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_FRIENDLY_NAME,
     ATTR_UNIT_OF_MEASUREMENT,
+    SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     EntityCategory,
@@ -23,7 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.template import Template
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
-from wavin_calefa_connect import DataValue, InvalidValueError, Point, PointKey, Quality
+from wavin_calefa_connect import DataValue, DhwMode, InvalidValueError, Point, PointKey, Quality
 from wavin_calefa_connect.testing import (
     FakeClock,
     FunctionCode,
@@ -36,13 +40,18 @@ from custom_components.wavin_calefa_connect.const import DOMAIN
 from custom_components.wavin_calefa_connect.data import CalefaData
 from custom_components.wavin_calefa_connect.entity import usable
 from custom_components.wavin_calefa_connect.number import NUMBERS, CalefaNumber
+from custom_components.wavin_calefa_connect.select import SELECTS, CalefaSelect
 from custom_components.wavin_calefa_connect.sensor import SENSORS, CalefaSensor
+from custom_components.wavin_calefa_connect.switch import SWITCHES, CalefaSwitch
 
 from .conftest import DEVICE, UNIQUE_ID
 
 OUTDOOR = f"sensor.{DEVICE}_outdoor_temperature"
 ROOM_SETPOINT = f"number.{DEVICE}_room_temperature_setpoint"
 SLOPE = f"number.{DEVICE}_heat_curve_slope"
+STANDBY = f"switch.{DEVICE}_standby"
+BLOCK_HOT_WATER = f"switch.{DEVICE}_block_hot_water"
+HOT_WATER_MODE = f"select.{DEVICE}_hot_water_mode"
 
 
 def _state(hass: HomeAssistant, entity_id: str) -> str:
@@ -83,6 +92,8 @@ async def test_every_described_point_the_unit_has_is_an_entity_with_its_defaults
         ("sensor", SENSORS),
         ("binary_sensor", BINARY_SENSORS),
         ("number", NUMBERS),
+        ("select", SELECTS),
+        ("switch", SWITCHES),
     ):
         for description in descriptions:
             unique_id = f"{UNIQUE_ID}_{description.point}"
@@ -124,7 +135,7 @@ async def test_a_temperature_shows_the_unit_s_value(
 async def test_a_state_shows_by_its_name(
     hass: HomeAssistant, loaded: CalefaData, entity_registry: er.EntityRegistry
 ) -> None:
-    state = hass.states.get(_entity_id(entity_registry, "sensor", "dhw_mode"))
+    state = hass.states.get(_entity_id(entity_registry, "sensor", "dhw_circulation_state"))
     assert state is not None
     assert state.state in state.attributes["options"]
     assert state.state == str(state.state).lower() and not state.state.isdigit()
@@ -395,3 +406,216 @@ async def test_the_readmes_examples_name_entities_the_unit_gets(hass: HomeAssist
         state = hass.states.get(entity_id)
         assert state is not None, entity_id
         assert state.attributes.get(ATTR_FRIENDLY_NAME) == f"Wavin Calefa II {name}", entity_id
+
+
+@pytest.mark.parametrize(("point", "register", "value", "raw", "span"), [
+    ("room_temp_eco", 7502, 17.5, 1750, (10.0, 30.0)),
+    ("room_temp_comfort", 7503, 21.0, 2100, (10.0, 30.0)),
+    ("room_temp_extra_comfort", 7504, 24.0, 2400, (10.0, 30.0)),
+    ("heat_curve_supply_min", 7706, 22.0, 2200, (20.0, 55.0)),
+    ("heat_curve_supply_max", 7707, 50.0, 5000, (20.0, 55.0)),
+    ("return_limiter_max_temp", 7716, 42.5, 4250, (30.0, 85.0)),
+])
+async def test_a_temperature_setting_is_a_config_number_written_within_the_guides_range(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_registry: er.EntityRegistry,
+    point: str,
+    register: int,
+    value: float,
+    raw: int,
+    span: tuple[float, float],
+) -> None:
+    entity_id = _entity_id(entity_registry, "number", point)
+    entry = entity_registry.async_get(entity_id)
+    assert entry is not None and entry.entity_category is EntityCategory.CONFIG
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert (state.attributes["min"], state.attributes["max"]) == span
+    assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == "°C"
+    await hass.services.async_call(
+        "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+    )
+    assert unit.holding_registers[register] == raw
+    assert _state(hass, entity_id) == str(value)
+
+
+@pytest.mark.parametrize(("point", "register", "category"), [
+    ("standby_enable", 26, None),
+    ("vacation_enable", 27, None),
+    ("dhw_block_request", 6519, EntityCategory.CONFIG),
+    ("return_limiter_priority", 7718, EntityCategory.CONFIG),
+])
+async def test_an_on_off_setting_is_a_switch_written_as_1_and_0(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_registry: er.EntityRegistry,
+    point: str,
+    register: int,
+    category: EntityCategory | None,
+) -> None:
+    entity_id = _entity_id(entity_registry, "switch", point)
+    entry = entity_registry.async_get(entity_id)
+    assert entry is not None and entry.entity_category is category
+    await hass.services.async_call("switch", SERVICE_TURN_ON, {ATTR_ENTITY_ID: entity_id}, blocking=True)
+    assert unit.holding_registers[register] == 1
+    assert _state(hass, entity_id) == "on"
+    await hass.services.async_call("switch", SERVICE_TURN_OFF, {ATTR_ENTITY_ID: entity_id}, blocking=True)
+    assert unit.holding_registers[register] == 0
+    assert _state(hass, entity_id) == "off"
+
+
+@pytest.mark.parametrize(("entity_id", "name", "register"), [
+    (STANDBY, "Standby", 26),
+    (BLOCK_HOT_WATER, "Block hot water", 6519),
+])
+async def test_a_switch_shows_under_its_name_what_the_unit_holds(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+    entity_id: str,
+    name: str,
+    register: int,
+) -> None:
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ATTR_FRIENDLY_NAME] == f"Wavin Calefa II {name}"
+    assert state.state == "off"
+    unit.holding_registers[register] = 1
+    await _poll(hass, loaded, clock)
+    assert _state(hass, entity_id) == "on"
+    unit.holding_registers[register] = 255
+    await _poll(hass, loaded, clock)
+    assert _state(hass, entity_id) == STATE_UNKNOWN
+
+
+@pytest.mark.parametrize("point", ["dhw_exclude_from_vacation", "dhw_exclude_from_standby"])
+async def test_what_hot_water_is_excluded_from_is_shown_not_changed(
+    hass: HomeAssistant, loaded: CalefaData, entity_registry: er.EntityRegistry, point: str
+) -> None:
+    """A report names these registers the other way round from the Sentio manual."""
+    entity_id = _entity_id(entity_registry, "binary_sensor", point)
+    assert _state(hass, entity_id) == "on"
+    assert entity_registry.async_get_entity_id("switch", DOMAIN, f"{UNIQUE_ID}_{point}") is None
+
+
+INLET_MIN = f"number.{DEVICE}_minimum_inlet_temperature"
+INLET_MAX = f"number.{DEVICE}_maximum_inlet_temperature"
+
+
+@pytest.mark.parametrize(("entity_id", "value", "key"), [
+    (INLET_MIN, 45.5, "above_maximum"),
+    (INLET_MAX, 24.5, "below_minimum"),
+])
+async def test_an_inlet_limit_that_would_pass_the_other_is_refused(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_id: str,
+    value: float,
+    key: str,
+) -> None:
+    """The simulated unit holds a minimum of 25 °C and a maximum of 45 °C."""
+    before = dict(unit.holding_registers)
+    with pytest.raises(ServiceValidationError) as raised:
+        await hass.services.async_call(
+            "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+        )
+    assert raised.value.translation_key == key
+    assert raised.value.translation_placeholders == {
+        "value": str(value), "limit": "45.0" if entity_id == INLET_MIN else "25.0"
+    }
+    assert unit.holding_registers == before
+
+
+@pytest.mark.parametrize(("entity_id", "value", "register"), [
+    (INLET_MIN, 45.0, 7706),
+    (INLET_MAX, 25.0, 7707),
+])
+async def test_an_inlet_limit_may_equal_the_other(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_id: str,
+    value: float,
+    register: int,
+) -> None:
+    await hass.services.async_call(
+        "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+    )
+    assert unit.holding_registers[register] == round(value * 100)
+
+
+async def test_two_inlet_limits_set_at_once_never_leave_the_minimum_above_the_maximum(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice
+) -> None:
+    """The simulated unit holds 25 and 45 °C; each new limit alone is within the other's."""
+
+    async def set_value(entity_id: str, value: float) -> None:
+        await hass.services.async_call(
+            "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+        )
+
+    results = await asyncio.gather(
+        set_value(INLET_MIN, 44.0), set_value(INLET_MAX, 40.0), return_exceptions=True
+    )
+    assert results[0] is None
+    refused = results[1]
+    assert isinstance(refused, ServiceValidationError)
+    assert refused.translation_key == "below_minimum"
+    assert (unit.holding_registers[7706], unit.holding_registers[7707]) == (4400, 4500)
+
+
+async def test_an_inlet_limit_is_refused_while_the_other_has_no_value(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice, clock: FakeClock
+) -> None:
+    unit.holding_registers[7707] = 0x7FFF
+    await _poll(hass, loaded, clock)
+    with pytest.raises(ServiceValidationError) as raised:
+        await hass.services.async_call(
+            "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: INLET_MIN, ATTR_VALUE: 30.0}, blocking=True
+        )
+    assert raised.value.translation_key == "limit_not_read"
+    assert unit.holding_registers[7706] == 2500
+
+
+async def test_a_switch_whose_point_has_no_value_is_neither_on_nor_off(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    switch = CalefaSwitch(loaded, SWITCHES[0])
+    monkeypatch.setattr(switch, "_current", lambda: None)
+    getattr(switch, "_show")()
+    assert switch.is_on is None
+
+
+async def test_the_hot_water_mode_is_a_select_written_as_its_number(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    entry = entity_registry.async_get(HOT_WATER_MODE)
+    assert entry is not None and entry.entity_category is None
+    state = hass.states.get(HOT_WATER_MODE)
+    assert state is not None and state.state == "eco"
+    assert state.attributes["options"] == ["schedule", "schedule_adaptive", "eco", "comfort"]
+    await hass.services.async_call(
+        "select",
+        SERVICE_SELECT_OPTION,
+        {ATTR_ENTITY_ID: HOT_WATER_MODE, ATTR_OPTION: "comfort"},
+        blocking=True,
+    )
+    assert unit.holding_registers[6517] == int(DhwMode.COMFORT)
+    assert _state(hass, HOT_WATER_MODE) == "comfort"
+
+
+async def test_a_select_whose_point_has_no_value_shows_no_option(
+    hass: HomeAssistant, loaded: CalefaData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    select = CalefaSelect(loaded, SELECTS[0])
+    monkeypatch.setattr(select, "_current", lambda: None)
+    getattr(select, "_show")()
+    assert select.current_option is None
