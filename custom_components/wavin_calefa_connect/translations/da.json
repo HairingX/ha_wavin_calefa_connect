@@ -147,6 +147,9 @@
       },
       "return_limiter_priority": {
         "name": "Returbegrænserens prioritet"
+      },
+      "heating_pressure_critically_low": {
+        "name": "Varmetryk kritisk lavt"
       }
     },
     "number": {
@@ -326,6 +329,36 @@
           "low": "Lav",
           "high": "Høj"
         }
+      },
+      "active_fault": {
+        "name": "Aktiv fejl",
+        "state": {
+          "none": "Ingen fejl",
+          "hot_water_sensor_failure": "Temperaturføleren for varmt brugsvand er defekt",
+          "cold_water_sensor_failure": "Temperaturføleren for koldt brugsvand er defekt",
+          "district_heating_inlet_sensor_failure": "Føleren på fjernvarmens fremløb er defekt",
+          "district_heating_return_sensor_failure": "Føleren på fjernvarmens retur er defekt",
+          "flow_sensor_failure": "Flowmåleren er defekt",
+          "hot_water_motor_failure": "Motoren eller ventilen til varmt brugsvand er defekt",
+          "hot_water_motor_stuck": "Motoren til varmtvandsventilen sidder fast",
+          "district_heating_frost_protection": "Frostsikring aktiv: fjernvarmen eller brugsvandet er tæt på at fryse",
+          "low_energy": "Fjernvarmen giver ikke nok varme til brugsvandet",
+          "heating_inlet_sensor_failure": "Temperaturføleren på varmeanlæggets fremløb er defekt",
+          "heating_motor_failure": "Motoren til varmeventilen er defekt",
+          "heating_motor_stuck": "Motoren til varmeventilen sidder fast",
+          "heating_pump_no_feedback": "Cirkulationspumpen i varmekredsen giver ikke korrekt tilbagemelding",
+          "heating_pump_failure": "Cirkulationspumpen i varmekredsen melder fejl",
+          "heating_return_sensor_failure": "Temperaturføleren på varmeanlæggets retur er defekt",
+          "pressure_sensor_failure": "Trykføleren er defekt",
+          "outdoor_sensor_failure": "Udeføleren er defekt",
+          "heating_high_temp_cutoff": "Fremløbet til varmeanlægget blev for varmt: sikkerhedstermostaten er udløst",
+          "heating_frost_protection": "Frostsikring aktiv: varmeanlæggets fremløb er tæt på at fryse",
+          "heating_pressure_critically_low": "Trykket i varmekredsen er kritisk lavt",
+          "unknown_code": "Ukendt fejl (se fejlkoden)"
+        }
+      },
+      "active_fault_code": {
+        "name": "Aktiv fejlkode"
       }
     }
   },

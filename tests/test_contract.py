@@ -65,13 +65,29 @@ def test_every_library_point_is_an_entity_or_has_a_reason_not_to_be() -> None:
     assert described & excluded == set()
 
 
+SHOWN_TWICE: dict[str, str] = {
+    "active_fault_code": "shown as its number and, translated, as what it means",
+}
+
+
 def test_no_point_has_two_entities() -> None:
     points = [
         str(description.point)
         for descriptions in PLATFORMS.values()
         for description in descriptions
     ]
-    assert len(points) == len(set(points))
+    twice = {point for point in points if points.count(point) > 1}
+    assert twice == set(SHOWN_TWICE)
+    assert all(points.count(point) == 2 for point in twice)
+
+
+def test_every_entity_has_its_own_key() -> None:
+    keys = [
+        description.key
+        for descriptions in PLATFORMS.values()
+        for description in descriptions
+    ]
+    assert len(keys) == len(set(keys))
 
 
 def test_every_unit_of_the_library_has_its_home_assistant_unit() -> None:

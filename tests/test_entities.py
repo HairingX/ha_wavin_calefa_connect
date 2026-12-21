@@ -20,6 +20,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.template import Template
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
 from wavin_calefa_connect import DataValue, InvalidValueError, Point, PointKey, Quality
@@ -183,6 +184,89 @@ async def test_an_alarm_bit_is_a_problem_sensor(
     assert _state(hass, entity_id) == "on"
     state = hass.states.get(entity_id)
     assert state is not None and state.attributes["device_class"] == "problem"
+
+
+async def test_the_active_fault_shows_the_displays_code_and_what_it_means(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The simulated unit shows warning 45, as the unit did when it was read."""
+    fault = _entity_id(entity_registry, "sensor", "active_fault")
+    code = _entity_id(entity_registry, "sensor", "active_fault_code")
+    alarm = _entity_id(entity_registry, "binary_sensor", "heating_pressure_critically_low")
+    assert (fault, code, alarm) == (
+        f"sensor.{DEVICE}_active_fault",
+        f"sensor.{DEVICE}_active_fault_code",
+        f"binary_sensor.{DEVICE}_heating_pressure_critically_low",
+    )
+    assert (_state(hass, fault), _state(hass, code), _state(hass, alarm)) == (
+        "heating_pressure_critically_low", "45", "on"
+    )
+    state = hass.states.get(fault)
+    assert state is not None and state.attributes["device_class"] == "enum"
+    assert "unknown_code" in state.attributes["options"]
+
+    unit.discrete_inputs[1] = 0
+    unit.discrete_inputs[7308] = 0
+    unit.input_registers[10670] = 0
+    await _poll(hass, loaded, clock)
+    assert (_state(hass, fault), _state(hass, code), _state(hass, alarm)) == ("none", "0", "off")
+
+
+async def test_a_code_with_no_known_meaning_shows_as_an_unknown_fault_beside_its_number(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    unit.input_registers[10670] = 12
+    await _poll(hass, loaded, clock)
+    assert _state(hass, _entity_id(entity_registry, "sensor", "active_fault")) == "unknown_code"
+    assert _state(hass, _entity_id(entity_registry, "sensor", "active_fault_code")) == "12"
+
+
+async def test_a_code_the_unit_does_not_report_shows_as_unknown(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    unit.input_registers[10670] = 255
+    await _poll(hass, loaded, clock)
+    assert _state(hass, _entity_id(entity_registry, "sensor", "active_fault")) == STATE_UNKNOWN
+    assert _state(hass, _entity_id(entity_registry, "sensor", "active_fault_code")) == STATE_UNKNOWN
+
+
+@pytest.mark.parametrize(("language", "text"), [
+    ("en", "Fault 45: Heating circuit pressure critically low"),
+    ("da", "Fault 45: Trykket i varmekredsen er kritisk lavt"),
+])
+async def test_a_message_can_tell_the_fault_in_home_assistants_language(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    language: str,
+    text: str,
+) -> None:
+    """As the README's example: state_translated gives the text in Home Assistant's language.
+    The entities are named, and their ids made, in that language too."""
+    hass.config.language = language
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    code = _entity_id(entity_registry, "sensor", "active_fault_code")
+    fault = _entity_id(entity_registry, "sensor", "active_fault")
+    message = Template(
+        f"Fault {{{{ states('{code}') }}}}: {{{{ state_translated('{fault}') }}}}", hass
+    ).async_render()
+    assert message == text
+    await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
 
 
 async def test_a_number_writes_its_value_and_offers_the_range_it_can_be_written_with(
