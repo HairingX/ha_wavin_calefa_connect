@@ -18,6 +18,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from wavin_calefa_connect import Client, PollRate, Status, UnsupportedDeviceError
 from wavin_calefa_connect.testing import (
     FakeClock,
+    FunctionCode,
     SimulatedModbusDevice,
     SimulatedModbusGateway,
 )
@@ -395,3 +396,50 @@ async def test_the_entity_of_a_point_now_shown_in_another_domain_is_removed(
     assert entity_registry.async_get_entity_id(new, DOMAIN, unique_id) is not None
     await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_the_entities_of_a_platform_that_fails_to_set_up_are_kept(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    standby = entity_registry.async_get_entity_id("switch", DOMAIN, f"{UNIQUE_ID}_standby_enable")
+    assert standby is not None
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    async def fail(*_: object) -> None:
+        raise RuntimeError("simulated")
+
+    monkeypatch.setattr("custom_components.wavin_calefa_connect.switch.async_setup_entry", fail)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert "simulated" in caplog.text
+    assert entity_registry.async_get(standby) is not None
+    assert entity_registry.async_get(OUTDOOR) is not None
+    await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+_READS = frozenset({
+    FunctionCode.READ_DISCRETE_INPUTS,
+    FunctionCode.READ_HOLDING_REGISTERS,
+    FunctionCode.READ_INPUT_REGISTERS,
+})
+
+
+async def test_setup_and_reload_write_nothing_to_the_unit(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    config_entry: MockConfigEntry,
+    unit: SimulatedModbusDevice,
+) -> None:
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert unit.requests
+    assert {request.function for request in unit.requests} <= _READS

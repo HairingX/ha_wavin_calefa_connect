@@ -132,6 +132,12 @@
       },
       "heating_pressure_critically_low": {
         "name": "Varmetryk kritisk lavt"
+      },
+      "dhw_exclude_from_vacation": {
+        "name": "Varmt vand undtaget fra ferie"
+      },
+      "dhw_exclude_from_standby": {
+        "name": "Varmt vand undtaget fra standby"
       }
     },
     "number": {
@@ -355,12 +361,6 @@
       "dhw_block_request": {
         "name": "Bloker varmt vand"
       },
-      "dhw_exclude_from_vacation": {
-        "name": "Varmt vand undtaget fra ferie"
-      },
-      "dhw_exclude_from_standby": {
-        "name": "Varmt vand undtaget fra standby"
-      },
       "return_limiter_priority": {
         "name": "Returbegrænsning har forrang"
       }
@@ -564,6 +564,15 @@
     },
     "write_refused": {
       "message": "Calefaen tog ikke imod ændringen."
+    },
+    "above_maximum": {
+      "message": "{value} er over maksimum, {limit}. Hæv maksimum først."
+    },
+    "below_minimum": {
+      "message": "{value} er under minimum, {limit}. Sænk minimum først."
+    },
+    "limit_not_read": {
+      "message": "{value} kan ikke kontrolleres: Den indstilling, den ikke må gå forbi, er endnu ikke læst fra Calefaen."
     }
   }
 }

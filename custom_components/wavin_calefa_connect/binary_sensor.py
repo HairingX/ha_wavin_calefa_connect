@@ -10,13 +10,13 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from wavin_calefa_connect import Key, PointKey
 
-from .data import CalefaConfigEntry
+from .data import CalefaConfigEntry, CalefaData
 from .entity import CalefaEntity, CalefaEntityDescription, present
 
 PARALLEL_UPDATES = 0
@@ -71,7 +71,14 @@ BINARY_SENSORS: tuple[CalefaBinarySensorDescription, ...] = (
     _binary(PointKey.HEATING_PRESSURE_CRITICALLY_LOW, _PROBLEM),
     _binary(PointKey.HEATING_ACTIVE, BinarySensorDeviceClass.RUNNING, diagnostic=False),
     _binary(PointKey.DHW_CIRCULATION_PUMP_PRESENT, None),
+    _binary(PointKey.DHW_EXCLUDE_FROM_VACATION, None),
+    _binary(PointKey.DHW_EXCLUDE_FROM_STANDBY, None),
 )
+
+
+def described(data: CalefaData) -> list[CalefaBinarySensorDescription]:
+    """The binary sensors the unit gets: those of the points it has."""
+    return present(data, BINARY_SENSORS)
 
 
 async def async_setup_entry(
@@ -79,18 +86,13 @@ async def async_setup_entry(
     entry: CalefaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a binary sensor for every described point the unit has."""
+    """Add a binary sensor for every description the unit gets."""
     data = entry.runtime_data
-    async_add_entities(
-        CalefaBinarySensor(data, description)
-        for description in present(data, BINARY_SENSORS)
-    )
+    async_add_entities(CalefaBinarySensor(data, description) for description in described(data))
 
 
 class CalefaBinarySensor(CalefaEntity, BinarySensorEntity):
     """One point that is on or off."""
-
-    _domain = Platform.BINARY_SENSOR
 
     def _show(self) -> None:
         value = self._current()

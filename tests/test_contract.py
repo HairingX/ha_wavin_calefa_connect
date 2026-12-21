@@ -22,9 +22,10 @@ from homeassistant.const import __version__ as HA_VERSION
 from packaging.version import Version
 from wavin_calefa_connect import POINTS, UNITS, PointKey
 
+from custom_components.wavin_calefa_connect import DESCRIBED
 from custom_components.wavin_calefa_connect import PLATFORMS as SET_UP
 from custom_components.wavin_calefa_connect.binary_sensor import BINARY_SENSORS
-from custom_components.wavin_calefa_connect.entity import CalefaEntity, CalefaEntityDescription
+from custom_components.wavin_calefa_connect.entity import CalefaEntityDescription
 from custom_components.wavin_calefa_connect.number import NUMBERS
 from custom_components.wavin_calefa_connect.select import SELECTS
 from custom_components.wavin_calefa_connect.sensor import SENSORS
@@ -97,21 +98,13 @@ def test_every_point_the_library_writes_is_a_setting_and_every_setting_is_writte
     assert settings == writable
 
 
-def test_every_platform_is_set_up_and_its_entities_name_it() -> None:
-    """An entity's domain tells it from one of the same point that an earlier release showed in
-    another domain, which setup removes."""
+def test_every_platform_is_set_up_and_tells_what_it_makes_an_entity_of() -> None:
+    """Setup keeps the registered entities its platforms describe, and removes the rest."""
+    assert [str(platform) for platform in SET_UP] == [str(platform) for platform in DESCRIBED]
     assert sorted(str(platform) for platform in SET_UP) == sorted(PLATFORMS)
-    for platform in PLATFORMS:
+    for platform, described in DESCRIBED.items():
         module = importlib.import_module(f"custom_components.wavin_calefa_connect.{platform}")
-        entities = [
-            member
-            for member in vars(module).values()
-            if isinstance(member, type)
-            and issubclass(member, CalefaEntity)
-            and member.__module__ == module.__name__
-        ]
-        assert entities, platform
-        assert all(getattr(entity, "_domain") == platform for entity in entities), platform
+        assert described is getattr(module, "described"), platform
 
 
 def test_every_entity_has_its_own_key() -> None:

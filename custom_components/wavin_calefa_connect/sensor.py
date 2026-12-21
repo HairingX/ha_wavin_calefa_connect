@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -163,22 +163,23 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
 )
 
 
+def described(data: CalefaData) -> list[CalefaSensorDescription]:
+    """The sensors the unit gets: those of the points it has."""
+    return present(data, SENSORS)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CalefaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a sensor for every described point the unit has."""
+    """Add a sensor for every description the unit gets."""
     data = entry.runtime_data
-    async_add_entities(
-        CalefaSensor(data, description) for description in present(data, SENSORS)
-    )
+    async_add_entities(CalefaSensor(data, description) for description in described(data))
 
 
 class CalefaSensor(CalefaEntity, SensorEntity):
     """The value of one point."""
-
-    _domain = Platform.SENSOR
 
     def __init__(self, data: CalefaData, description: CalefaSensorDescription) -> None:
         self._attr_native_unit_of_measurement = ha_unit(data.client, description.point)

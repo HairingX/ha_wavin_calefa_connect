@@ -7,14 +7,14 @@ from enum import IntEnum
 from typing import Any
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
-from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from wavin_calefa_connect import DhwMode, Key, PointKey
 
 from .data import CalefaConfigEntry, CalefaData
-from .entity import CalefaEntity, CalefaEntityDescription, present
+from .entity import CalefaEntity, CalefaEntityDescription, writable
 
 # The client sends writes in order and folds a queued setting into a newer one, so actions
 # are passed to it as they come.
@@ -44,22 +44,23 @@ SELECTS: tuple[CalefaSelectDescription, ...] = (
 )
 
 
+def described(data: CalefaData) -> list[CalefaSelectDescription]:
+    """The selects the unit gets: those of the points it has and can write."""
+    return writable(data, SELECTS)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CalefaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a select for every described point the unit has."""
+    """Add a select for every description the unit gets."""
     data = entry.runtime_data
-    async_add_entities(
-        CalefaSelect(data, description) for description in present(data, SELECTS)
-    )
+    async_add_entities(CalefaSelect(data, description) for description in described(data))
 
 
 class CalefaSelect(CalefaEntity, SelectEntity):
     """One state setting, written to the unit."""
-
-    _domain = Platform.SELECT
 
     def __init__(self, data: CalefaData, description: CalefaSelectDescription) -> None:
         self._states = description.states

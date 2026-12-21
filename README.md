@@ -5,8 +5,8 @@ DHW-212 V ITC), over Modbus TCP on your own network - no cloud. Built on
 [wavin_calefa_connect](https://github.com/HairingX/wavin_calefa_connect).
 
 The unit becomes one device with its hot water and heating temperatures, flow, pressure, valve
-positions, states and alarms, and the settings whose values Wavin documents: the room
-temperatures, the heat curve, the return limiter, standby, vacation and the hot water mode.
+positions, states and alarms, and the settings whose values are known: the room temperatures,
+the heat curve, the return limiter, standby, vacation and the hot water mode.
 
 ## What it is for
 
@@ -89,7 +89,8 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
 
 - **Hot water**: its temperature and setpoint, the district heating inlet and return
   temperatures, the cold water temperature and flow, the valve opening, and as diagnostics the
-  bypass and circulation temperatures, the circulation state and the boost pump mode.
+  bypass and circulation temperatures, the circulation state, the boost pump mode and what hot
+  water is excluded from.
 - **Heating**: the inlet temperature and its target, the primary return temperature, the
   pressure, the valve opening, whether heating is active, and as diagnostics the offset and the
   minimum return temperature.
@@ -98,15 +99,17 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
 - **Settings**, each written to the unit and read back from it:
   - the room temperature setpoint (10-30 °C);
   - the hot water mode: schedule, adaptive schedule, eco or comfort;
-  - standby, vacation, and blocking hot water, which blocks heating the hot water and its
-    bypass;
-  - under Configuration: the room temperatures for eco, comfort and extra comfort (10-30 °C),
-    the heat curve slope (0.1-4.0), the minimum and maximum inlet temperatures (20-55 °C), the
-    return limiter's maximum temperature (30-85 °C) and whether it goes before the inlet
-    temperature, and whether hot water is excluded from vacation and from standby.
+  - standby and vacation;
+  - under Configuration: blocking hot water, which blocks heating the hot water and its bypass;
+    the room temperatures for eco, comfort and extra comfort (10-30 °C); the heat curve slope
+    (0.1-4.0); the minimum and maximum inlet temperatures (20-55 °C), the minimum never above the
+    maximum; and the return limiter's maximum temperature (30-85 °C) and whether it goes before
+    the inlet temperature.
 
-  The ranges are those of Wavin's installer guide; the on/off settings and the modes those of
-  Wavin's Sentio Modbus manual, and the return limiter priority that of a report.
+  The ranges are those of Wavin's installer guide; its "20/55 °C" for the inlet is taken as the
+  span of both the minimum and the maximum. Standby, vacation, blocking hot water and the modes
+  have the values of Wavin's Sentio Modbus manual. The return limiter priority is known from a
+  report on the Calefa II and from the Sentio manual's equivalent setting for its own controller.
 - **The active fault**: what is wrong, in Home Assistant's language ("Heating circuit pressure
   critically low"), and the code the display shows for it (45); "No fault" and 0 while none
   shows. A code whose meaning is not known shows as "Unknown fault"
@@ -298,13 +301,12 @@ an alarm entity of its own.
 - Changing the room temperature over Modbus TCP has been tried on a unit, and the unit follows it.
   No other setting has been changed on a unit over Modbus TCP yet. That the unit takes the heat
   curve slope is known from a report over its RS-485 port; the others follow Wavin's documents.
-- Whether "Hot water excluded from vacation" and "from standby" work the way their names say is
-  not confirmed: a report on the Calefa II names the same registers the other way round.
-- The minimum inlet temperature is not checked against the maximum: the unit decides what a
-  minimum above the maximum does.
-- The hot water setpoint, the bypass temperature, the heating offset and the boost pump mode are
-  shown, not changed: Wavin gives no range for the first three, and a report names the boost pump
-  mode's register the flow sensor type.
+- The minimum inlet temperature is checked against the maximum the unit held when it was last
+  read; a change made on the display since then is not seen until the next read.
+- The hot water setpoint, the bypass temperature, the heating offset, the boost pump mode and what
+  hot water is excluded from are shown, not changed: Wavin gives no range for the first three, a
+  report names the boost pump mode's register the flow sensor type, and the same report names the
+  exclusions the other way round from Wavin's manual.
 
 ## Removing the integration
 

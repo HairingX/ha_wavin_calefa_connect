@@ -443,9 +443,7 @@ async def test_a_temperature_setting_is_a_config_number_written_within_the_guide
 @pytest.mark.parametrize(("point", "register", "category"), [
     ("standby_enable", 26, None),
     ("vacation_enable", 27, None),
-    ("dhw_block_request", 6519, None),
-    ("dhw_exclude_from_vacation", 6525, EntityCategory.CONFIG),
-    ("dhw_exclude_from_standby", 6526, EntityCategory.CONFIG),
+    ("dhw_block_request", 6519, EntityCategory.CONFIG),
     ("return_limiter_priority", 7718, EntityCategory.CONFIG),
 ])
 async def test_an_on_off_setting_is_a_switch_written_as_1_and_0(
@@ -468,9 +466,99 @@ async def test_an_on_off_setting_is_a_switch_written_as_1_and_0(
     assert _state(hass, entity_id) == "off"
 
 
-async def test_the_switches_are_named_for_what_they_do(hass: HomeAssistant, loaded: CalefaData) -> None:
-    assert _state(hass, STANDBY) == "off"
-    assert _state(hass, BLOCK_HOT_WATER) == "off"
+@pytest.mark.parametrize(("entity_id", "name", "register"), [
+    (STANDBY, "Standby", 26),
+    (BLOCK_HOT_WATER, "Block hot water", 6519),
+])
+async def test_a_switch_shows_under_its_name_what_the_unit_holds(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    clock: FakeClock,
+    entity_id: str,
+    name: str,
+    register: int,
+) -> None:
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ATTR_FRIENDLY_NAME] == f"Wavin Calefa II {name}"
+    assert state.state == "off"
+    unit.holding_registers[register] = 1
+    await _poll(hass, loaded, clock)
+    assert _state(hass, entity_id) == "on"
+    unit.holding_registers[register] = 255
+    await _poll(hass, loaded, clock)
+    assert _state(hass, entity_id) == STATE_UNKNOWN
+
+
+@pytest.mark.parametrize("point", ["dhw_exclude_from_vacation", "dhw_exclude_from_standby"])
+async def test_what_hot_water_is_excluded_from_is_shown_not_changed(
+    hass: HomeAssistant, loaded: CalefaData, entity_registry: er.EntityRegistry, point: str
+) -> None:
+    """A report names these registers the other way round from the Sentio manual."""
+    entity_id = _entity_id(entity_registry, "binary_sensor", point)
+    assert _state(hass, entity_id) == "on"
+    assert entity_registry.async_get_entity_id("switch", DOMAIN, f"{UNIQUE_ID}_{point}") is None
+
+
+INLET_MIN = f"number.{DEVICE}_minimum_inlet_temperature"
+INLET_MAX = f"number.{DEVICE}_maximum_inlet_temperature"
+
+
+@pytest.mark.parametrize(("entity_id", "value", "key"), [
+    (INLET_MIN, 45.5, "above_maximum"),
+    (INLET_MAX, 24.5, "below_minimum"),
+])
+async def test_an_inlet_limit_that_would_pass_the_other_is_refused(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_id: str,
+    value: float,
+    key: str,
+) -> None:
+    """The simulated unit holds a minimum of 25 °C and a maximum of 45 °C."""
+    before = dict(unit.holding_registers)
+    with pytest.raises(ServiceValidationError) as raised:
+        await hass.services.async_call(
+            "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+        )
+    assert raised.value.translation_key == key
+    assert raised.value.translation_placeholders == {
+        "value": str(value), "limit": "45.0" if entity_id == INLET_MIN else "25.0"
+    }
+    assert unit.holding_registers == before
+
+
+@pytest.mark.parametrize(("entity_id", "value", "register"), [
+    (INLET_MIN, 45.0, 7706),
+    (INLET_MAX, 25.0, 7707),
+])
+async def test_an_inlet_limit_may_equal_the_other(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    unit: SimulatedModbusDevice,
+    entity_id: str,
+    value: float,
+    register: int,
+) -> None:
+    await hass.services.async_call(
+        "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+    )
+    assert unit.holding_registers[register] == round(value * 100)
+
+
+async def test_an_inlet_limit_is_refused_while_the_other_has_no_value(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice, clock: FakeClock
+) -> None:
+    unit.holding_registers[7707] = 0x7FFF
+    await _poll(hass, loaded, clock)
+    with pytest.raises(ServiceValidationError) as raised:
+        await hass.services.async_call(
+            "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: INLET_MIN, ATTR_VALUE: 30.0}, blocking=True
+        )
+    assert raised.value.translation_key == "limit_not_read"
+    assert unit.holding_registers[7706] == 2500
 
 
 async def test_a_switch_whose_point_has_no_value_is_neither_on_nor_off(

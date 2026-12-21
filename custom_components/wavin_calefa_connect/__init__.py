@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
@@ -24,20 +25,25 @@ from wavin_calefa_connect import (
     serial_number,
 )
 
+from . import binary_sensor, number, select, sensor, switch
 from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL, UNKNOWN_FIRMWARE_ISSUE
 from .data import CalefaConfigEntry, CalefaData, new_client, value
+from .entity import CalefaEntityDescription, unique_id
 from .mapping import remove_mappings
 from .unknown_alarms import UnknownAlarmWatch, remove_unknown_alarms
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [
-    Platform.BINARY_SENSOR,
-    Platform.NUMBER,
-    Platform.SELECT,
-    Platform.SENSOR,
-    Platform.SWITCH,
-]
+DESCRIBED: Mapping[Platform, Callable[[CalefaData], Sequence[CalefaEntityDescription]]] = {
+    Platform.BINARY_SENSOR: binary_sensor.described,
+    Platform.NUMBER: number.described,
+    Platform.SELECT: select.described,
+    Platform.SENSOR: sensor.described,
+    Platform.SWITCH: switch.described,
+}
+"""What each platform makes an entity of, for the unit a config entry holds."""
+
+PLATFORMS: list[Platform] = list(DESCRIBED)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bool:
@@ -169,11 +175,20 @@ def _ask_to_map_an_unknown_firmware(
 @callback
 def _remove_lost_entities(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
     """Remove the entities of points the unit no longer has, such as after a firmware update,
-    and those of a domain a point is no longer shown in."""
+    and those of a domain a point is no longer shown in.
+
+    What is kept is worked out from the descriptions, not from the entities made, so the
+    entities of a platform that failed to set up are kept.
+    """
     registry = er.async_get(hass)
-    built = entry.runtime_data.built
+    data = entry.runtime_data
+    described = {
+        (str(platform), unique_id(data, description))
+        for platform, descriptions in DESCRIBED.items()
+        for description in descriptions(data)
+    }
     for found in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if (found.domain, found.unique_id) not in built:
+        if (found.domain, found.unique_id) not in described:
             registry.async_remove(found.entity_id)
 
 

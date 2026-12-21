@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, ClassVar
+from typing import Any
 
-from homeassistant.const import Platform
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -33,6 +32,20 @@ def present[D: CalefaEntityDescription](
     return [description for description in descriptions if data.client.has(description.point)]
 
 
+def writable[D: CalefaEntityDescription](
+    data: CalefaData, descriptions: Iterable[D]
+) -> list[D]:
+    """The descriptions of the points the unit has and can be written."""
+    return [
+        description for description in descriptions if data.client.can_write(description.point)
+    ]
+
+
+def unique_id(data: CalefaData, description: CalefaEntityDescription) -> str:
+    """The unique id of the entity `description` describes: it never changes."""
+    return f"{data.serial_number}_{description.key}"
+
+
 def usable(current: DataValue[Any] | None) -> bool:
     """Whether a value was read and its quality has something to show: a reading, that there is
     none, or the last good one."""
@@ -42,12 +55,11 @@ def usable(current: DataValue[Any] | None) -> bool:
 class CalefaEntity(Entity):
     """An entity kept current by the client's subscriptions; it is never polled by HA.
 
-    A subclass names its platform in `_domain`, and sets its `_attr_` values in `_show`, which
-    runs here, before HA reads the entity's capabilities, and then on every change of its point
-    and of whether the unit answers. What `_show` uses is set before calling this constructor.
+    A subclass sets its `_attr_` values in `_show`, which runs here, before HA reads the
+    entity's capabilities, and then on every change of its point and of whether the unit
+    answers. What `_show` uses is set before calling this constructor.
     """
 
-    _domain: ClassVar[Platform]
     _attr_has_entity_name = True
     _attr_should_poll = False
 
@@ -55,9 +67,8 @@ class CalefaEntity(Entity):
         self.entity_description = description
         self._client = data.client
         self._key = description.point
-        self._attr_unique_id = f"{data.serial_number}_{description.key}"
+        self._attr_unique_id = unique_id(data, description)
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, data.serial_number)})
-        data.built.add((self._domain, self._attr_unique_id))
         self._added = False
         self._changed()
 

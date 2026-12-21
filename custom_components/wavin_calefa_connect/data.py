@@ -24,8 +24,6 @@ class CalefaData:
     serial_number: str
     """The unit's serial number, which is also the config entry's unique id."""
     poller: asyncio.Task[None] | None = field(default=None, repr=False)
-    built: set[tuple[str, str]] = field(default_factory=set[tuple[str, str]])
-    """The domain and unique id of every entity built for the entry, disabled ones included."""
     unknown_alarms: UnknownAlarmWatch | None = field(default=None, repr=False)
     """What watches the unit for faults no known alarm bit explains, once the entry is set up."""
 

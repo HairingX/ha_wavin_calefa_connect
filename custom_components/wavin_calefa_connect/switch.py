@@ -1,4 +1,5 @@
-"""On/off settings of the unit: standby, vacation, blocking hot water, and the installer's."""
+"""On/off settings of the unit: standby, vacation, blocking hot water and the return limiter's
+priority."""
 
 from __future__ import annotations
 
@@ -6,14 +7,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
-from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from wavin_calefa_connect import Key, PointKey
 
-from .data import CalefaConfigEntry
-from .entity import CalefaEntity, CalefaEntityDescription, present
+from .data import CalefaConfigEntry, CalefaData
+from .entity import CalefaEntity, CalefaEntityDescription, writable
 
 # The client sends writes in order and folds a queued setting into a newer one, so actions
 # are passed to it as they come.
@@ -37,11 +38,15 @@ def _switch(point: Key[bool], *, config: bool) -> CalefaSwitchDescription:
 SWITCHES: tuple[CalefaSwitchDescription, ...] = (
     _switch(PointKey.STANDBY_ENABLE, config=False),
     _switch(PointKey.VACATION_ENABLE, config=False),
-    _switch(PointKey.DHW_BLOCK_REQUEST, config=False),
-    _switch(PointKey.DHW_EXCLUDE_FROM_VACATION, config=True),
-    _switch(PointKey.DHW_EXCLUDE_FROM_STANDBY, config=True),
+    # Configuration, so that a default dashboard has no button that stops the hot water.
+    _switch(PointKey.DHW_BLOCK_REQUEST, config=True),
     _switch(PointKey.RETURN_LIMITER_PRIORITY, config=True),
 )
+
+
+def described(data: CalefaData) -> list[CalefaSwitchDescription]:
+    """The switches the unit gets: those of the points it has and can write."""
+    return writable(data, SWITCHES)
 
 
 async def async_setup_entry(
@@ -49,17 +54,13 @@ async def async_setup_entry(
     entry: CalefaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a switch for every described point the unit has."""
+    """Add a switch for every description the unit gets."""
     data = entry.runtime_data
-    async_add_entities(
-        CalefaSwitch(data, description) for description in present(data, SWITCHES)
-    )
+    async_add_entities(CalefaSwitch(data, description) for description in described(data))
 
 
 class CalefaSwitch(CalefaEntity, SwitchEntity):
     """One on/off setting, written to the unit."""
-
-    _domain = Platform.SWITCH
 
     def _show(self) -> None:
         value = self._current()

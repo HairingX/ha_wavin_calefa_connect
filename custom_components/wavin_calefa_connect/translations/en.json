@@ -132,6 +132,12 @@
       },
       "heating_pressure_critically_low": {
         "name": "Heating pressure critically low"
+      },
+      "dhw_exclude_from_vacation": {
+        "name": "Hot water excluded from vacation"
+      },
+      "dhw_exclude_from_standby": {
+        "name": "Hot water excluded from standby"
       }
     },
     "number": {
@@ -355,12 +361,6 @@
       "dhw_block_request": {
         "name": "Block hot water"
       },
-      "dhw_exclude_from_vacation": {
-        "name": "Hot water excluded from vacation"
-      },
-      "dhw_exclude_from_standby": {
-        "name": "Hot water excluded from standby"
-      },
       "return_limiter_priority": {
         "name": "Return limiter priority"
       }
@@ -564,6 +564,15 @@
     },
     "write_refused": {
       "message": "The Calefa did not accept the change."
+    },
+    "above_maximum": {
+      "message": "{value} is above the maximum, {limit}. Raise the maximum first."
+    },
+    "below_minimum": {
+      "message": "{value} is below the minimum, {limit}. Lower the minimum first."
+    },
+    "limit_not_read": {
+      "message": "{value} cannot be checked: the setting it may not pass has not been read from the Calefa yet."
     }
   }
 }
