@@ -127,26 +127,8 @@
       "heating_active": {
         "name": "Heating active"
       },
-      "standby_enable": {
-        "name": "Standby"
-      },
-      "vacation_enable": {
-        "name": "Vacation"
-      },
-      "dhw_block_request": {
-        "name": "Block request"
-      },
       "dhw_circulation_pump_present": {
         "name": "Circulation pump fitted"
-      },
-      "dhw_exclude_from_vacation": {
-        "name": "Hot water excluded from vacation"
-      },
-      "dhw_exclude_from_standby": {
-        "name": "Hot water excluded from standby"
-      },
-      "return_limiter_priority": {
-        "name": "Return limiter priority"
       },
       "heating_pressure_critically_low": {
         "name": "Heating pressure critically low"
@@ -156,8 +138,37 @@
       "room_temp_set": {
         "name": "Room temperature setpoint"
       },
+      "room_temp_eco": {
+        "name": "Room temperature, eco"
+      },
+      "room_temp_comfort": {
+        "name": "Room temperature, comfort"
+      },
+      "room_temp_extra_comfort": {
+        "name": "Room temperature, extra comfort"
+      },
       "heat_curve_slope": {
         "name": "Heat curve slope"
+      },
+      "heat_curve_supply_min": {
+        "name": "Minimum inlet temperature"
+      },
+      "heat_curve_supply_max": {
+        "name": "Maximum inlet temperature"
+      },
+      "return_limiter_max_temp": {
+        "name": "Maximum return temperature"
+      }
+    },
+    "select": {
+      "dhw_mode": {
+        "name": "Hot water mode",
+        "state": {
+          "schedule": "Schedule",
+          "schedule_adaptive": "Adaptive schedule",
+          "eco": "Eco",
+          "comfort": "Comfort"
+        }
       }
     },
     "sensor": {
@@ -218,15 +229,6 @@
       "room_temp_target_active": {
         "name": "Active room target temperature"
       },
-      "room_temp_eco": {
-        "name": "Room temperature, eco"
-      },
-      "room_temp_comfort": {
-        "name": "Room temperature, comfort"
-      },
-      "room_temp_extra_comfort": {
-        "name": "Room temperature, extra comfort"
-      },
       "heating_supply_temp": {
         "name": "Heating inlet temperature"
       },
@@ -245,12 +247,6 @@
       "heating_offset": {
         "name": "Heating offset"
       },
-      "heat_curve_supply_min": {
-        "name": "Minimum inlet temperature"
-      },
-      "heat_curve_supply_max": {
-        "name": "Maximum inlet temperature"
-      },
       "heating_regulator_p_gain": {
         "name": "Heating regulator gain"
       },
@@ -259,9 +255,6 @@
       },
       "return_limiter_min_temp": {
         "name": "Minimum return temperature"
-      },
-      "return_limiter_max_temp": {
-        "name": "Maximum return temperature"
       },
       "return_limiter_max_gain": {
         "name": "Return maximum gain"
@@ -303,15 +296,6 @@
           "read_only": "Read only",
           "read_write": "Read and write",
           "write_with_password": "Write with password"
-        }
-      },
-      "dhw_mode": {
-        "name": "Hot water mode",
-        "state": {
-          "schedule": "Schedule",
-          "schedule_adaptive": "Adaptive schedule",
-          "eco": "Eco",
-          "comfort": "Comfort"
         }
       },
       "dhw_circulation_state": {
@@ -359,6 +343,26 @@
       },
       "active_fault_code": {
         "name": "Active fault code"
+      }
+    },
+    "switch": {
+      "standby_enable": {
+        "name": "Standby"
+      },
+      "vacation_enable": {
+        "name": "Vacation"
+      },
+      "dhw_block_request": {
+        "name": "Block hot water"
+      },
+      "dhw_exclude_from_vacation": {
+        "name": "Hot water excluded from vacation"
+      },
+      "dhw_exclude_from_standby": {
+        "name": "Hot water excluded from standby"
+      },
+      "return_limiter_priority": {
+        "name": "Return limiter priority"
       }
     }
   },

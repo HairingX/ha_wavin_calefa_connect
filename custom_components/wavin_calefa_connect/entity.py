@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
+from homeassistant.const import Platform
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -41,11 +42,12 @@ def usable(current: DataValue[Any] | None) -> bool:
 class CalefaEntity(Entity):
     """An entity kept current by the client's subscriptions; it is never polled by HA.
 
-    A subclass sets its `_attr_` values in `_show`, which runs here, before HA reads the
-    entity's capabilities, and then on every change of its point and of whether the unit
-    answers. What `_show` uses is set before calling this constructor.
+    A subclass names its platform in `_domain`, and sets its `_attr_` values in `_show`, which
+    runs here, before HA reads the entity's capabilities, and then on every change of its point
+    and of whether the unit answers. What `_show` uses is set before calling this constructor.
     """
 
+    _domain: ClassVar[Platform]
     _attr_has_entity_name = True
     _attr_should_poll = False
 
@@ -55,7 +57,7 @@ class CalefaEntity(Entity):
         self._key = description.point
         self._attr_unique_id = f"{data.serial_number}_{description.key}"
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, data.serial_number)})
-        data.unique_ids.add(self._attr_unique_id)
+        data.built.add((self._domain, self._attr_unique_id))
         self._added = False
         self._changed()
 

@@ -5,7 +5,8 @@ DHW-212 V ITC), over Modbus TCP on your own network - no cloud. Built on
 [wavin_calefa_connect](https://github.com/HairingX/wavin_calefa_connect).
 
 The unit becomes one device with its hot water and heating temperatures, flow, pressure, valve
-positions, states and alarms, and two settings: the room temperature and the heat curve slope.
+positions, states and alarms, and the settings whose values Wavin documents: the room
+temperatures, the heat curve, the return limiter, standby, vacation and the hot water mode.
 
 ## What it is for
 
@@ -13,7 +14,8 @@ positions, states and alarms, and two settings: the room temperature and the hea
   history.
 - Follow the cold water flow, the heating pressure and the valve openings.
 - Be told when the unit reports a warning, an error or a fault of a sensor or a motor.
-- Change the room temperature and the heat curve slope from an automation or your phone.
+- Change the room temperature, standby, vacation and the hot water mode from an automation or
+  your phone, and the installer's settings of the heat curve and the return limiter.
 
 ## Supported devices
 
@@ -86,16 +88,25 @@ another unit answers.
 The device *Wavin Calefa II*, with its firmware and hardware version and serial number:
 
 - **Hot water**: its temperature and setpoint, the district heating inlet and return
-  temperatures, the cold water temperature and flow, the valve opening, the mode (schedule,
-  adaptive schedule, eco, comfort), and as diagnostics the bypass and circulation temperatures,
-  the circulation state and the boost pump mode.
+  temperatures, the cold water temperature and flow, the valve opening, and as diagnostics the
+  bypass and circulation temperatures, the circulation state and the boost pump mode.
 - **Heating**: the inlet temperature and its target, the primary return temperature, the
-  pressure, the valve opening, whether heating is active, and as diagnostics the offset, the
-  minimum and maximum inlet temperatures and the minimum and maximum return temperatures.
-- **Room temperatures**: the active target, and as diagnostics the eco, comfort and extra comfort
-  temperatures.
+  pressure, the valve opening, whether heating is active, and as diagnostics the offset and the
+  minimum return temperature.
+- **Room temperatures**: the active target.
 - **The outdoor temperature**; its filtered and averaged values are disabled by default.
-- **Settings**: the room temperature (10-30 °C) and the heat curve slope (0.1-4.0).
+- **Settings**, each written to the unit and read back from it:
+  - the room temperature setpoint (10-30 °C);
+  - the hot water mode: schedule, adaptive schedule, eco or comfort;
+  - standby, vacation, and blocking hot water, which blocks heating the hot water and its
+    bypass;
+  - under Configuration: the room temperatures for eco, comfort and extra comfort (10-30 °C),
+    the heat curve slope (0.1-4.0), the minimum and maximum inlet temperatures (20-55 °C), the
+    return limiter's maximum temperature (30-85 °C) and whether it goes before the inlet
+    temperature, and whether hot water is excluded from vacation and from standby.
+
+  The ranges are those of Wavin's installer guide; the on/off settings and the modes those of
+  Wavin's Sentio Modbus manual, and the return limiter priority that of a report.
 - **The active fault**: what is wrong, in Home Assistant's language ("Heating circuit pressure
   critically low"), and the code the display shows for it (45); "No fault" and 0 while none
   shows. A code whose meaning is not known shows as "Unknown fault"
@@ -105,13 +116,13 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
   and flow sensor, the pressure too high, too low, critically low or missing on the secondary
   side, frost protection of the district heating and heating inlets, and the heating's
   high-temperature cut-off.
-- Standby and vacation, and as diagnostics what hot water is excluded from.
 - Disabled by default: the temperatures of the thermistor inputs T1-T7, the regulator's
   settings, the Modbus mode, the location name and codes the unit reports whose meanings are not
   known yet.
 
 Only what the unit's firmware is known to have is created. A value the unit no longer has is
-removed when the integration finds it gone.
+removed when the integration finds it gone, and so is the entity of a value now shown as
+another kind of entity, such as a setting that was shown as a sensor.
 
 ## How data is updated
 
@@ -285,9 +296,15 @@ an alarm entity of its own.
   codes, errors included, is expected, not yet seen. Codes 10-20 and 31-44 are not in Wavin's
   guide and show as an unknown fault.
 - Changing the room temperature over Modbus TCP has been tried on a unit, and the unit follows it.
-  Changing the heat curve slope over Modbus TCP has not been tried yet; that the unit takes it is
-  known from a report over its RS-485 port.
-- The hot water setpoint is shown, not changed.
+  No other setting has been changed on a unit over Modbus TCP yet. That the unit takes the heat
+  curve slope is known from a report over its RS-485 port; the others follow Wavin's documents.
+- Whether "Hot water excluded from vacation" and "from standby" work the way their names say is
+  not confirmed: a report on the Calefa II names the same registers the other way round.
+- The minimum inlet temperature is not checked against the maximum: the unit decides what a
+  minimum above the maximum does.
+- The hot water setpoint, the bypass temperature, the heating offset and the boost pump mode are
+  shown, not changed: Wavin gives no range for the first three, and a report names the boost pump
+  mode's register the flow sensor type.
 
 ## Removing the integration
 

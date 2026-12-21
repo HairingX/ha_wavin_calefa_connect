@@ -367,3 +367,31 @@ async def test_a_disabled_entity_the_unit_still_has_is_kept(
     await hass.async_block_till_done()
     kept = entity_registry.async_get(f"sensor.{DEVICE}_t1_temperature")
     assert kept is not None and kept.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
+
+@pytest.mark.parametrize(("old", "new", "point"), [
+    ("binary_sensor", "switch", "standby_enable"),
+    ("sensor", "select", "dhw_mode"),
+    ("sensor", "number", "heat_curve_supply_max"),
+])
+async def test_the_entity_of_a_point_now_shown_in_another_domain_is_removed(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    old: str,
+    new: str,
+    point: str,
+) -> None:
+    """The unique id stays the point's, so only the domain tells the old entity from the new."""
+    config_entry.add_to_hass(hass)
+    unique_id = f"{UNIQUE_ID}_{point}"
+    stale = entity_registry.async_get_or_create(
+        old, DOMAIN, unique_id, config_entry=config_entry
+    ).entity_id
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert entity_registry.async_get(stale) is None
+    assert entity_registry.async_get_entity_id(old, DOMAIN, unique_id) is None
+    assert entity_registry.async_get_entity_id(new, DOMAIN, unique_id) is not None
+    await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()

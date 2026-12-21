@@ -127,26 +127,8 @@
       "heating_active": {
         "name": "Varme aktiv"
       },
-      "standby_enable": {
-        "name": "Standby"
-      },
-      "vacation_enable": {
-        "name": "Ferie"
-      },
-      "dhw_block_request": {
-        "name": "Blokeringsanmodning"
-      },
       "dhw_circulation_pump_present": {
         "name": "Cirkulationspumpe monteret"
-      },
-      "dhw_exclude_from_vacation": {
-        "name": "Varmt vand undtaget ferie"
-      },
-      "dhw_exclude_from_standby": {
-        "name": "Varmt vand undtaget standby"
-      },
-      "return_limiter_priority": {
-        "name": "Returbegrænserens prioritet"
       },
       "heating_pressure_critically_low": {
         "name": "Varmetryk kritisk lavt"
@@ -156,8 +138,37 @@
       "room_temp_set": {
         "name": "Rumtemperatur, setpunkt"
       },
+      "room_temp_eco": {
+        "name": "Rumtemperatur, eco"
+      },
+      "room_temp_comfort": {
+        "name": "Rumtemperatur, komfort"
+      },
+      "room_temp_extra_comfort": {
+        "name": "Rumtemperatur, ekstra komfort"
+      },
       "heat_curve_slope": {
         "name": "Varmekurvens hældning"
+      },
+      "heat_curve_supply_min": {
+        "name": "Laveste fremløbstemperatur"
+      },
+      "heat_curve_supply_max": {
+        "name": "Højeste fremløbstemperatur"
+      },
+      "return_limiter_max_temp": {
+        "name": "Højeste returtemperatur"
+      }
+    },
+    "select": {
+      "dhw_mode": {
+        "name": "Varmtvandstilstand",
+        "state": {
+          "schedule": "Tidsplan",
+          "schedule_adaptive": "Adaptiv tidsplan",
+          "eco": "Eco",
+          "comfort": "Komfort"
+        }
       }
     },
     "sensor": {
@@ -218,15 +229,6 @@
       "room_temp_target_active": {
         "name": "Aktiv rumtemperatur, mål"
       },
-      "room_temp_eco": {
-        "name": "Rumtemperatur, eco"
-      },
-      "room_temp_comfort": {
-        "name": "Rumtemperatur, komfort"
-      },
-      "room_temp_extra_comfort": {
-        "name": "Rumtemperatur, ekstra komfort"
-      },
       "heating_supply_temp": {
         "name": "Varmens fremløbstemperatur"
       },
@@ -245,12 +247,6 @@
       "heating_offset": {
         "name": "Varmeforskydning"
       },
-      "heat_curve_supply_min": {
-        "name": "Laveste fremløbstemperatur"
-      },
-      "heat_curve_supply_max": {
-        "name": "Højeste fremløbstemperatur"
-      },
       "heating_regulator_p_gain": {
         "name": "Varmeregulatorens forstærkning"
       },
@@ -259,9 +255,6 @@
       },
       "return_limiter_min_temp": {
         "name": "Laveste returtemperatur"
-      },
-      "return_limiter_max_temp": {
-        "name": "Højeste returtemperatur"
       },
       "return_limiter_max_gain": {
         "name": "Forstærkning ved højeste returtemperatur"
@@ -303,15 +296,6 @@
           "read_only": "Kun læsning",
           "read_write": "Læsning og skrivning",
           "write_with_password": "Skrivning med adgangskode"
-        }
-      },
-      "dhw_mode": {
-        "name": "Varmtvandstilstand",
-        "state": {
-          "schedule": "Tidsplan",
-          "schedule_adaptive": "Adaptiv tidsplan",
-          "eco": "Eco",
-          "comfort": "Komfort"
         }
       },
       "dhw_circulation_state": {
@@ -359,6 +343,26 @@
       },
       "active_fault_code": {
         "name": "Aktiv fejlkode"
+      }
+    },
+    "switch": {
+      "standby_enable": {
+        "name": "Standby"
+      },
+      "vacation_enable": {
+        "name": "Ferie"
+      },
+      "dhw_block_request": {
+        "name": "Bloker varmt vand"
+      },
+      "dhw_exclude_from_vacation": {
+        "name": "Varmt vand undtaget fra ferie"
+      },
+      "dhw_exclude_from_standby": {
+        "name": "Varmt vand undtaget fra standby"
+      },
+      "return_limiter_priority": {
+        "name": "Returbegrænsning har forrang"
       }
     }
   },

@@ -12,14 +12,13 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from wavin_calefa_connect import (
     BoostPumpMode,
     CirculationState,
-    DhwMode,
     FaultCode,
     Key,
     ModbusMode,
@@ -121,7 +120,6 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
         entity_registry_enabled_default=False,
     ),
     # Hot water
-    _enum(PointKey.DHW_MODE, DhwMode),
     _reading(PointKey.DHW_TEMP, _TEMPERATURE),
     _reading(PointKey.DHW_TEMP_SET, _TEMPERATURE),
     _reading(PointKey.DHW_SOURCE_INLET_TEMP, _TEMPERATURE),
@@ -140,9 +138,6 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _code(PointKey.DHW_ACCESS_LEVEL, enabled=False),
     # Room temperatures
     _reading(PointKey.ROOM_TEMP_TARGET_ACTIVE, _TEMPERATURE),
-    _reading(PointKey.ROOM_TEMP_ECO, _TEMPERATURE, diagnostic=True),
-    _reading(PointKey.ROOM_TEMP_COMFORT, _TEMPERATURE, diagnostic=True),
-    _reading(PointKey.ROOM_TEMP_EXTRA_COMFORT, _TEMPERATURE, diagnostic=True),
     # Heating
     _reading(PointKey.HEATING_SUPPLY_TEMP, _TEMPERATURE),
     _reading(PointKey.HEATING_SUPPLY_TEMP_TARGET, _TEMPERATURE),
@@ -150,12 +145,9 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _reading(PointKey.HEATING_PRESSURE, SensorDeviceClass.PRESSURE),
     _reading(PointKey.HEATING_VALVE_POSITION, None),
     _reading(PointKey.HEATING_OFFSET, SensorDeviceClass.TEMPERATURE_DELTA, diagnostic=True),
-    _reading(PointKey.HEAT_CURVE_SUPPLY_MIN, _TEMPERATURE, diagnostic=True),
-    _reading(PointKey.HEAT_CURVE_SUPPLY_MAX, _TEMPERATURE, diagnostic=True),
     _reading(PointKey.HEATING_REGULATOR_P_GAIN, None, diagnostic=True, enabled=False),
     _reading(PointKey.HEATING_REGULATOR_I_TIME, None, diagnostic=True, enabled=False),
     _reading(PointKey.RETURN_LIMITER_MIN_TEMP, _TEMPERATURE, diagnostic=True),
-    _reading(PointKey.RETURN_LIMITER_MAX_TEMP, _TEMPERATURE, diagnostic=True),
     _reading(PointKey.RETURN_LIMITER_MAX_GAIN, None, diagnostic=True, enabled=False),
     _code(PointKey.RETURN_LIMITER_MODE),
     _code(PointKey.HEATING_PUMP_DEMAND),
@@ -185,6 +177,8 @@ async def async_setup_entry(
 
 class CalefaSensor(CalefaEntity, SensorEntity):
     """The value of one point."""
+
+    _domain = Platform.SENSOR
 
     def __init__(self, data: CalefaData, description: CalefaSensorDescription) -> None:
         self._attr_native_unit_of_measurement = ha_unit(data.client, description.point)

@@ -1,4 +1,5 @@
-"""The settings the unit can be written: the room temperature and the heat curve's slope."""
+"""The settings of the unit written as a number: room temperatures, the heat curve and the
+return limiter's maximum."""
 
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from homeassistant.components.number import (
     NumberEntityDescription,
     NumberMode,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -44,9 +45,18 @@ def _number(
     )
 
 
+_TEMPERATURE = NumberDeviceClass.TEMPERATURE
+
 NUMBERS: tuple[CalefaNumberDescription, ...] = (
-    _number(PointKey.ROOM_TEMP_SET, NumberDeviceClass.TEMPERATURE, config=False),
+    _number(PointKey.ROOM_TEMP_SET, _TEMPERATURE, config=False),
+    # The temperatures behind the room modes, set once rather than changed from day to day.
+    _number(PointKey.ROOM_TEMP_ECO, _TEMPERATURE, config=True),
+    _number(PointKey.ROOM_TEMP_COMFORT, _TEMPERATURE, config=True),
+    _number(PointKey.ROOM_TEMP_EXTRA_COMFORT, _TEMPERATURE, config=True),
     _number(PointKey.HEAT_CURVE_SLOPE, None, config=True),
+    _number(PointKey.HEAT_CURVE_SUPPLY_MIN, _TEMPERATURE, config=True),
+    _number(PointKey.HEAT_CURVE_SUPPLY_MAX, _TEMPERATURE, config=True),
+    _number(PointKey.RETURN_LIMITER_MAX_TEMP, _TEMPERATURE, config=True),
 )
 
 
@@ -64,6 +74,8 @@ async def async_setup_entry(
 
 class CalefaNumber(CalefaEntity, NumberEntity):
     """One setting, written to the unit within the range its point can be written with."""
+
+    _domain = Platform.NUMBER
 
     def __init__(self, data: CalefaData, description: CalefaNumberDescription) -> None:
         """Offer the values the point can be written with.

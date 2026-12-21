@@ -31,7 +31,13 @@ from .unknown_alarms import UnknownAlarmWatch, remove_unknown_alarms
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bool:
@@ -162,11 +168,12 @@ def _ask_to_map_an_unknown_firmware(
 
 @callback
 def _remove_lost_entities(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
-    """Remove the entities of points the unit no longer has, such as after a firmware update."""
+    """Remove the entities of points the unit no longer has, such as after a firmware update,
+    and those of a domain a point is no longer shown in."""
     registry = er.async_get(hass)
-    built = entry.runtime_data.unique_ids
+    built = entry.runtime_data.built
     for found in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if found.unique_id not in built:
+        if (found.domain, found.unique_id) not in built:
             registry.async_remove(found.entity_id)
 
 

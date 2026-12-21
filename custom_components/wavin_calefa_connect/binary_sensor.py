@@ -10,7 +10,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -70,13 +70,7 @@ BINARY_SENSORS: tuple[CalefaBinarySensorDescription, ...] = (
     _binary(PointKey.HEATING_INLET_FROST_PROTECTION, _PROBLEM),
     _binary(PointKey.HEATING_PRESSURE_CRITICALLY_LOW, _PROBLEM),
     _binary(PointKey.HEATING_ACTIVE, BinarySensorDeviceClass.RUNNING, diagnostic=False),
-    _binary(PointKey.STANDBY_ENABLE, None, diagnostic=False),
-    _binary(PointKey.VACATION_ENABLE, None, diagnostic=False),
-    _binary(PointKey.DHW_BLOCK_REQUEST, None),
     _binary(PointKey.DHW_CIRCULATION_PUMP_PRESENT, None),
-    _binary(PointKey.DHW_EXCLUDE_FROM_VACATION, None),
-    _binary(PointKey.DHW_EXCLUDE_FROM_STANDBY, None),
-    _binary(PointKey.RETURN_LIMITER_PRIORITY, None),
 )
 
 
@@ -95,6 +89,8 @@ async def async_setup_entry(
 
 class CalefaBinarySensor(CalefaEntity, BinarySensorEntity):
     """One point that is on or off."""
+
+    _domain = Platform.BINARY_SENSOR
 
     def _show(self) -> None:
         value = self._current()
