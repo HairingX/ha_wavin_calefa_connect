@@ -566,10 +566,10 @@
       "message": "The Calefa did not accept the change."
     },
     "above_maximum": {
-      "message": "{value} is above the maximum, {limit}. Raise the maximum first."
+      "message": "{value} °C is above the maximum, {limit} °C. Raise the maximum first."
     },
     "below_minimum": {
-      "message": "{value} is below the minimum, {limit}. Lower the minimum first."
+      "message": "{value} °C is below the minimum, {limit} °C. Lower the minimum first."
     },
     "limit_not_read": {
       "message": "{value} cannot be checked: the setting it may not pass has not been read from the Calefa yet."

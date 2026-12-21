@@ -566,13 +566,13 @@
       "message": "Calefaen tog ikke imod ændringen."
     },
     "above_maximum": {
-      "message": "{value} er over maksimum, {limit}. Hæv maksimum først."
+      "message": "{value} °C er over maksimum, {limit} °C. Hæv maksimum først."
     },
     "below_minimum": {
-      "message": "{value} er under minimum, {limit}. Sænk minimum først."
+      "message": "{value} °C er under minimum, {limit} °C. Sænk minimum først."
     },
     "limit_not_read": {
-      "message": "{value} kan ikke kontrolleres: Den indstilling, den ikke må gå forbi, er endnu ikke læst fra Calefaen."
+      "message": "{value} kan ikke kontrolleres: den indstilling, den ikke må gå forbi, er endnu ikke læst fra Calefaen."
     }
   }
 }

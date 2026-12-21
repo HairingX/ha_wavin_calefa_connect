@@ -300,7 +300,9 @@ an alarm entity of its own.
   guide and show as an unknown fault.
 - Changing the room temperature over Modbus TCP has been tried on a unit, and the unit follows it.
   No other setting has been changed on a unit over Modbus TCP yet. That the unit takes the heat
-  curve slope is known from a report over its RS-485 port; the others follow Wavin's documents.
+  curve slope is known from a report over its RS-485 port. The other ranges and values follow
+  Wavin's installer guide and Sentio Modbus manual, and the return limiter priority a report on
+  the Calefa II and the Sentio manual's equivalent setting for its own controller.
 - The minimum inlet temperature is checked against the maximum the unit held when it was last
   read; a change made on the display since then is not seen until the next read.
 - The hot water setpoint, the bypass temperature, the heating offset, the boost pump mode and what

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import re
 from pathlib import Path
@@ -546,6 +547,26 @@ async def test_an_inlet_limit_may_equal_the_other(
         "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
     )
     assert unit.holding_registers[register] == round(value * 100)
+
+
+async def test_two_inlet_limits_set_at_once_never_leave_the_minimum_above_the_maximum(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice
+) -> None:
+    """The simulated unit holds 25 and 45 °C; each new limit alone is within the other's."""
+
+    async def set_value(entity_id: str, value: float) -> None:
+        await hass.services.async_call(
+            "number", SERVICE_SET_VALUE, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: value}, blocking=True
+        )
+
+    results = await asyncio.gather(
+        set_value(INLET_MIN, 44.0), set_value(INLET_MAX, 40.0), return_exceptions=True
+    )
+    assert results[0] is None
+    refused = results[1]
+    assert isinstance(refused, ServiceValidationError)
+    assert refused.translation_key == "below_minimum"
+    assert (unit.holding_registers[7706], unit.holding_registers[7707]) == (4400, 4500)
 
 
 async def test_an_inlet_limit_is_refused_while_the_other_has_no_value(

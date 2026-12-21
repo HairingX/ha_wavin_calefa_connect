@@ -24,9 +24,9 @@ from .data import CalefaConfigEntry, CalefaData, value
 from .entity import CalefaEntity, CalefaEntityDescription, writable
 from .units import ha_unit
 
-# The client sends writes in order and folds a queued setting into a newer one, so actions
-# are passed to it as they come.
-PARALLEL_UPDATES = 0
+# One action at a time: the minimum inlet temperature is checked against the maximum, and the
+# maximum against the minimum, so a write must not be checked before an earlier one is taken.
+PARALLEL_UPDATES = 1
 
 
 @dataclass(frozen=True, kw_only=True)
