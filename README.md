@@ -89,11 +89,13 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
 
 - **Hot water**: its temperature and setpoint, the district heating inlet and return
   temperatures, the cold water temperature and flow, the valve opening, and as diagnostics the
-  bypass and circulation temperatures, the circulation state, the boost pump mode and what hot
-  water is excluded from.
+  bypass and circulation temperatures, the lowest and highest setpoint the display lets a user
+  choose, and the circulation state.
 - **Heating**: the inlet temperature and its target, the primary return temperature, the
-  pressure, the valve opening, whether heating is active, and as diagnostics the offset and the
-  minimum return temperature.
+  pressure, the valve opening, whether heating is active and what blocks it, and as diagnostics
+  the offset, the heat curve type, the outdoor temperature above which the heating stops, and how
+  far above the maximum inlet temperature, and for how many K·s, the high-temperature cut-off lets
+  the inlet be.
 - **Room temperatures**: the active target.
 - **The outdoor temperature**; its filtered and averaged values are disabled by default.
 - **Settings**, each written to the unit and read back from it:
@@ -122,6 +124,24 @@ The device *Wavin Calefa II*, with its firmware and hardware version and serial 
 - Disabled by default: the temperatures of the thermistor inputs T1-T7, the regulator's
   settings, the Modbus mode, the location name and codes the unit reports whose meanings are not
   known yet.
+
+### How certain a value is
+
+Wavin publishes no register map for the Calefa II, so some values are proven and some are guesses.
+Each entity's attribute **Certainty** says which, and Settings > Devices & services > Wavin Calefa
+Connect > Configure > **How certain values must be** chooses what you get:
+
+| Choice | Shows |
+|---|---|
+| Proven | only values seen to follow a unit: its display, its hot water or a change of a setting |
+| Documented (default) | also values Wavin's documentation or a report names, not yet checked against a unit |
+| Test | also guesses: the heating pump's demand, state and speed; the return limiter's mode and minimum; the boost pump; and what hot water is excluded from, which the sources name in opposite ways |
+
+An alarm is proven once it has been seen on while its fault showed, so *Proven* leaves most
+alarms out, and does not look for [unknown faults](#unknown-faults). An entity your choice leaves
+out keeps its name and settings, and comes back with a choice that has it. Names of what blocks
+the heating are those of Wavin's Sentio manual; only "Nothing" and "High-temperature cut-off" have
+been compared with a Calefa II's display.
 
 Only what the unit's firmware is known to have is created. A value the unit no longer has is
 removed when the integration finds it gone, and so is the entity of a value now shown as
@@ -328,8 +348,8 @@ an alarm entity of its own.
 - The active fault has been seen holding warning 45 only. That it holds the display's other
   codes, errors included, is expected, not yet seen. Codes 10-20 and 31-44 are not in Wavin's
   guide and show as an unknown fault.
-- Changing the room temperature over Modbus TCP has been tried on a unit, and the unit follows it.
-  No other setting has been changed on a unit over Modbus TCP yet. That the unit takes the heat
+- Changing the room temperature and the maximum inlet temperature over Modbus TCP has been tried on
+  a unit, and the unit follows it. No other setting has been changed on a unit over Modbus TCP yet. That the unit takes the heat
   curve slope is known from a report over its RS-485 port. The other ranges and values follow
   Wavin's installer guide and Sentio Modbus manual, and the return limiter priority a report on
   the Calefa II and the Sentio manual's equivalent setting for its own controller.

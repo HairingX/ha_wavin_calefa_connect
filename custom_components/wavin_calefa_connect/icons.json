@@ -37,6 +37,14 @@
       },
       "dhw_circulation_state": { "default": "mdi:sync" },
       "dhw_boost_pump_mode": { "default": "mdi:pump" },
+      "heating_pump_speed": { "default": "mdi:pump" },
+      "heating_blocking_source": {
+        "default": "mdi:radiator-off",
+        "state": {
+          "none": "mdi:radiator"
+        }
+      },
+      "heat_curve_type": { "default": "mdi:chart-bell-curve-cumulative" },
       "modbus_mode": { "default": "mdi:lan" },
       "location_name": { "default": "mdi:map-marker" },
       "dhw_temp": { "default": "mdi:water-thermometer" },

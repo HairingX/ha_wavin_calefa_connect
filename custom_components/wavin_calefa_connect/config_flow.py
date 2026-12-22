@@ -23,6 +23,7 @@ from homeassistant.helpers import selector
 from wavin_calefa_connect import (
     DEFAULT_UNIT_ID,
     CannotConnectError,
+    Level,
     UnsupportedDeviceError,
     serial_number,
 )
@@ -35,7 +36,9 @@ from .const import (
     CONF_CAPTURE,
     CONF_CAPTURE_MAX_MB,
     CONF_CAPTURES_PER_RULE,
+    CONF_LEVEL,
     CONF_UNIT_ID,
+    DEFAULT_LEVEL,
     DOMAIN,
     MAPPING_REPORT_URL,
 )
@@ -275,8 +278,8 @@ CAPTURE_SCHEMA = probatio.Schema(
 
 
 class CalefaOptionsFlow(OptionsFlowWithReload):
-    """Capture, the one option, and the guide that maps the unit; a change of the options reloads
-    the entry, which starts capture as they say.
+    """The level of the values shown, capture, and the guide that maps the unit; a change of the
+    options reloads the entry, which reads the unit and starts capture as they say.
 
     Mapping scans every address of the unit once, then, after each test the user makes on the
     unit and each value the user writes down from its display, only those that answered, and
@@ -288,10 +291,31 @@ class CalefaOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The guide and capture."""
+        """The level, the guide and capture."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["map_unit", "capture", "capture_clear", "capture_remap"],
+            menu_options=["level", "map_unit", "capture", "capture_clear", "capture_remap"],
+        )
+
+    async def async_step_level(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose how certain a value must be to get an entity."""
+        if user_input is not None:
+            return self.async_create_entry(
+                data={**self.config_entry.options, CONF_LEVEL: user_input[CONF_LEVEL]}
+            )
+        levels = _SELECT(
+            selector.SelectSelectorConfig(
+                options=[str(level) for level in Level],
+                translation_key=CONF_LEVEL,
+                mode=selector.SelectSelectorMode.LIST,
+            )
+        )
+        current = self.config_entry.options.get(CONF_LEVEL, str(DEFAULT_LEVEL))
+        return self.async_show_form(
+            step_id="level",
+            data_schema=probatio.Schema({probatio.Required(CONF_LEVEL, default=current): levels}),
         )
 
     async def async_step_capture(

@@ -2,10 +2,21 @@
 
 from typing import Final
 
+from wavin_calefa_connect import Level
+
 DOMAIN: Final = "wavin_calefa_connect"
 
 CONF_UNIT_ID: Final = "unit_id"
 """The Modbus unit id of the unit, kept in the config entry next to host and port."""
+
+CONF_LEVEL: Final = "level"
+"""The option of which of the unit's values get an entity: a `Level`, stored by its text."""
+
+DEFAULT_LEVEL: Final = Level.DOCUMENTED
+"""The level of an entry whose user has not chosen one."""
+
+ATTR_CERTAINTY: Final = "certainty"
+"""The state attribute saying how certain the value an entity shows is."""
 
 MAPPINGS_KEPT: Final = 3
 """How many of a unit's latest mappings are stored; the oldest gives way first."""

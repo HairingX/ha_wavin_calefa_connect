@@ -36,7 +36,7 @@ from wavin_calefa_connect.testing import (
 )
 
 from custom_components.wavin_calefa_connect.binary_sensor import BINARY_SENSORS
-from custom_components.wavin_calefa_connect.const import DOMAIN
+from custom_components.wavin_calefa_connect.const import CONF_LEVEL, DOMAIN
 from custom_components.wavin_calefa_connect.data import CalefaData
 from custom_components.wavin_calefa_connect.entity import usable
 from custom_components.wavin_calefa_connect.number import NUMBERS, CalefaNumber
@@ -493,10 +493,19 @@ async def test_a_switch_shows_under_its_name_what_the_unit_holds(
 
 
 @pytest.mark.parametrize("point", ["dhw_exclude_from_vacation", "dhw_exclude_from_standby"])
-async def test_what_hot_water_is_excluded_from_is_shown_not_changed(
-    hass: HomeAssistant, loaded: CalefaData, entity_registry: er.EntityRegistry, point: str
+async def test_what_hot_water_is_excluded_from_is_shown_not_changed_and_only_at_the_test_level(
+    hass: HomeAssistant,
+    loaded: CalefaData,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    point: str,
 ) -> None:
     """A report names these registers the other way round from the Sentio manual."""
+    unique_id = f"{UNIQUE_ID}_{point}"
+    assert entity_registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
+    hass.config_entries.async_update_entry(config_entry, options={CONF_LEVEL: "test"})
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
     entity_id = _entity_id(entity_registry, "binary_sensor", point)
     assert _state(hass, entity_id) == "on"
     assert entity_registry.async_get_entity_id("switch", DOMAIN, f"{UNIQUE_ID}_{point}") is None

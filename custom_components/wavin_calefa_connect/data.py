@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 
-from wavin_calefa_connect import Client, Key, create_client, find_port
+from wavin_calefa_connect import Client, Key, Level, create_client, find_port
+
+from .const import DEFAULT_LEVEL
 
 if TYPE_CHECKING:
     from .capture import CaptureKeeper
@@ -31,9 +33,9 @@ class CalefaData:
     """What keeps the unit's captures and turns capture on and off, once the entry is set up."""
 
 
-def new_client(host: str, port: int, unit_id: int) -> Client:
-    """A client for the unit at `host`, not yet connected."""
-    return create_client(host=host, port=port, unit_id=unit_id)
+def new_client(host: str, port: int, unit_id: int, level: Level = DEFAULT_LEVEL) -> Client:
+    """A client for the unit at `host` that reads the values `level` admits, not yet connected."""
+    return create_client(host=host, port=port, unit_id=unit_id, level=level)
 
 
 async def search_port(host: str, unit_id: int) -> int | None:

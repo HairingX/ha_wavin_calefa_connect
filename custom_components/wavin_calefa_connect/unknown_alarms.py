@@ -24,6 +24,7 @@ from wavin_calefa_connect import (
     ClientError,
     DataValue,
     Key,
+    Level,
     PointKey,
     RawAddress,
     Snapshot,
@@ -158,8 +159,9 @@ class UnknownAlarmWatch:
     async def async_start(self) -> None:
         """Load what was stored, and look at the summaries now and at every change of them; with
         polling disabled in the entry's system options, nothing is read by itself, so not this
-        either."""
-        if self._entry.pref_disable_polling:
+        either. At a level that leaves out an alarm, a known fault would pass for an unknown one,
+        so nothing is watched."""
+        if self._entry.pref_disable_polling or self._client.level is Level.VERIFIED:
             return
         stored = await load_unknown_alarms(self._hass, self._entry.entry_id)
         self._findings, self._open = stored["findings"], stored["open"]

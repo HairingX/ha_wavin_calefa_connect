@@ -56,114 +56,474 @@
   "entity": {
     "binary_sensor": {
       "system_warning": {
-        "name": "Systemadvarsel"
+        "name": "Systemadvarsel",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "system_error": {
-        "name": "Systemfejl"
+        "name": "Systemfejl",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_low_energy": {
-        "name": "Lav energi"
+        "name": "Lav energi",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_temp_high": {
-        "name": "Varmtvandstemperatur for høj"
+        "name": "Varmtvandstemperatur for høj",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_motor_failure": {
-        "name": "Fejl på varmtvandsmotor"
+        "name": "Fejl på varmtvandsmotor",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_inlet_sensor_failure": {
-        "name": "Fejl på fjernvarmens fremløbsføler"
+        "name": "Fejl på fjernvarmens fremløbsføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_return_sensor_failure": {
-        "name": "Fejl på fjernvarmens returføler"
+        "name": "Fejl på fjernvarmens returføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_sensor_failure": {
-        "name": "Fejl på varmtvandsføler"
+        "name": "Fejl på varmtvandsføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_cold_water_sensor_failure": {
-        "name": "Fejl på koldtvandsføler"
+        "name": "Fejl på koldtvandsføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_high": {
-        "name": "Tryk for højt"
+        "name": "Tryk for højt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_low": {
-        "name": "Tryk for lavt"
+        "name": "Tryk for lavt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_critical_low": {
-        "name": "Tryk kritisk lavt"
+        "name": "Tryk kritisk lavt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_flow_sensor_failure": {
-        "name": "Fejl på flowføler"
+        "name": "Fejl på flowføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_no_secondary_pressure": {
-        "name": "Intet tryk på sekundærsiden"
+        "name": "Intet tryk på sekundærsiden",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_sensor_failure": {
-        "name": "Fejl på trykføler"
+        "name": "Fejl på trykføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_inlet_frost_protection": {
-        "name": "Frostsikring af fjernvarmens fremløb"
+        "name": "Frostsikring af fjernvarmens fremløb",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_motor_stuck": {
-        "name": "Varmtvandsmotor sidder fast"
+        "name": "Varmtvandsmotor sidder fast",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_inlet_sensor_failure": {
-        "name": "Fejl på varmens fremløbsføler"
+        "name": "Fejl på varmens fremløbsføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_exchanger_primary_return_sensor_failure": {
-        "name": "Fejl på varmevekslerens primære returføler"
+        "name": "Fejl på varmevekslerens primære returføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "outdoor_sensor_failure": {
-        "name": "Fejl på udeføler"
+        "name": "Fejl på udeføler",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_motor_failure": {
-        "name": "Fejl på varmemotor"
+        "name": "Fejl på varmemotor",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_high_temp_cutoff": {
-        "name": "Varmens overtemperatursikring udløst"
+        "name": "Varmens overtemperatursikring udløst",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_inlet_frost_protection": {
-        "name": "Frostsikring af varmens fremløb"
+        "name": "Frostsikring af varmens fremløb",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_active": {
-        "name": "Varme aktiv"
+        "name": "Varme aktiv",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_circulation_pump_present": {
-        "name": "Cirkulationspumpe monteret"
+        "name": "Cirkulationspumpe monteret",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pressure_critically_low": {
-        "name": "Varmetryk kritisk lavt"
+        "name": "Varmetryk kritisk lavt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_exclude_from_vacation": {
-        "name": "Varmt vand undtaget fra ferie"
+        "name": "Varmt vand undtaget fra ferie",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_exclude_from_standby": {
-        "name": "Varmt vand undtaget fra standby"
+        "name": "Varmt vand undtaget fra standby",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     },
     "number": {
       "room_temp_set": {
-        "name": "Rumtemperatur, setpunkt"
+        "name": "Rumtemperatur, setpunkt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_eco": {
-        "name": "Rumtemperatur, eco"
+        "name": "Rumtemperatur, eco",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_comfort": {
-        "name": "Rumtemperatur, komfort"
+        "name": "Rumtemperatur, komfort",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_extra_comfort": {
-        "name": "Rumtemperatur, ekstra komfort"
+        "name": "Rumtemperatur, ekstra komfort",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heat_curve_slope": {
-        "name": "Varmekurvens hældning"
+        "name": "Varmekurvens hældning",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heat_curve_supply_min": {
-        "name": "Laveste fremløbstemperatur"
+        "name": "Laveste fremløbstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heat_curve_supply_max": {
-        "name": "Højeste fremløbstemperatur"
+        "name": "Højeste fremløbstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_max_temp": {
-        "name": "Højeste returtemperatur"
+        "name": "Højeste returtemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     },
     "select": {
@@ -174,126 +534,526 @@
           "schedule_adaptive": "Adaptiv tidsplan",
           "eco": "Eco",
           "comfort": "Komfort"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
         }
       }
     },
     "sensor": {
       "outdoor_temp": {
-        "name": "Udetemperatur"
+        "name": "Udetemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "outdoor_temp_filtered": {
-        "name": "Udetemperatur, filtreret"
+        "name": "Udetemperatur, filtreret",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "outdoor_temp_averaged": {
-        "name": "Udetemperatur, gennemsnit"
+        "name": "Udetemperatur, gennemsnit",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "location_name": {
-        "name": "Lokationsnavn"
+        "name": "Lokationsnavn",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_temp": {
-        "name": "Varmtvandstemperatur"
+        "name": "Varmtvandstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_temp_set": {
-        "name": "Varmtvandssetpunkt"
+        "name": "Varmtvandssetpunkt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_inlet_temp": {
-        "name": "Fjernvarmens fremløbstemperatur"
+        "name": "Fjernvarmens fremløbstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_return_temp": {
-        "name": "Fjernvarmens returtemperatur"
+        "name": "Fjernvarmens returtemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_cold_water_temp": {
-        "name": "Koldtvandstemperatur"
+        "name": "Koldtvandstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_cold_water_flow": {
-        "name": "Koldtvandsflow"
+        "name": "Koldtvandsflow",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_valve_position": {
-        "name": "Varmtvandsventilens åbning"
+        "name": "Varmtvandsventilens åbning",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_bypass_temp": {
-        "name": "Varmt vand, bypasstemperatur"
+        "name": "Varmt vand, bypasstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_circulation_inlet_temp": {
-        "name": "Cirkulationens indløbstemperatur"
+        "name": "Cirkulationens indløbstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_state": {
-        "name": "Varmtvandstilstand, kode"
+        "name": "Varmtvandstilstand, kode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_blocking_source": {
-        "name": "Varmtvandets blokeringsårsag, kode"
+        "name": "Varmtvandets blokeringsårsag, kode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_boost_pump_state": {
-        "name": "Boosterpumpetilstand, kode"
+        "name": "Boosterpumpetilstand, kode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_regulator_phase": {
-        "name": "Varmtvandsregulatorens fase, kode"
+        "name": "Varmtvandsregulatorens fase, kode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_access_level": {
-        "name": "Displayets adgangsniveau"
+        "name": "Displayets adgangsniveau",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_target_active": {
-        "name": "Aktiv rumtemperatur, mål"
+        "name": "Aktiv rumtemperatur, mål",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_supply_temp": {
-        "name": "Varmens fremløbstemperatur"
+        "name": "Varmens fremløbstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_supply_temp_target": {
-        "name": "Varmens ønskede fremløbstemperatur"
+        "name": "Varmens ønskede fremløbstemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_exchanger_primary_return_temp": {
-        "name": "Varmevekslerens primære returtemperatur"
+        "name": "Varmevekslerens primære returtemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pressure": {
-        "name": "Varmetryk"
+        "name": "Varmetryk",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_valve_position": {
-        "name": "Varmeventilens åbning"
+        "name": "Varmeventilens åbning",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_offset": {
-        "name": "Varmeforskydning"
+        "name": "Varmeforskydning",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_regulator_p_gain": {
-        "name": "Varmeregulatorens forstærkning"
+        "name": "Varmeregulatorens forstærkning",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_regulator_i_time": {
-        "name": "Varmeregulatorens integrationstid"
+        "name": "Varmeregulatorens integrationstid",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_min_temp": {
-        "name": "Laveste returtemperatur"
+        "name": "Laveste returtemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_max_gain": {
-        "name": "Forstærkning ved højeste returtemperatur"
+        "name": "Forstærkning ved højeste returtemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_mode": {
-        "name": "Returbegrænser, tilstandskode"
+        "name": "Returbegrænser, tilstandskode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pump_demand": {
-        "name": "Pumpebehov, kode"
+        "name": "Pumpebehov, kode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pump_state": {
-        "name": "Pumpetilstand, kode"
+        "name": "Pumpetilstand, kode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t1_temp": {
-        "name": "T1-temperatur"
+        "name": "T1-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t2_temp": {
-        "name": "T2-temperatur"
+        "name": "T2-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t3_temp": {
-        "name": "T3-temperatur"
+        "name": "T3-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t4_temp": {
-        "name": "T4-temperatur"
+        "name": "T4-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t5_temp": {
-        "name": "T5-temperatur"
+        "name": "T5-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t6_temp": {
-        "name": "T6-temperatur"
+        "name": "T6-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t7_temp": {
-        "name": "T7-temperatur"
+        "name": "T7-temperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "modbus_mode": {
         "name": "Modbus-tilstand",
@@ -302,6 +1062,16 @@
           "read_only": "Kun læsning",
           "read_write": "Læsning og skrivning",
           "write_with_password": "Skrivning med adgangskode"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "dhw_circulation_state": {
@@ -310,6 +1080,16 @@
           "none": "Ingen",
           "idle": "Inaktiv",
           "on": "Tændt"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "dhw_boost_pump_mode": {
@@ -318,6 +1098,16 @@
           "off": "Slukket",
           "low": "Lav",
           "high": "Høj"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "active_fault": {
@@ -345,24 +1135,222 @@
           "heating_frost_protection": "Frostsikring aktiv: varmeanlæggets fremløb er tæt på at fryse",
           "heating_pressure_critically_low": "Trykket i varmekredsen er kritisk lavt",
           "unknown_code": "Ukendt fejl (se fejlkoden)"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "active_fault_code": {
-        "name": "Aktiv fejlkode"
+        "name": "Aktiv fejlkode",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "dhw_temp_min": {
+        "name": "Laveste varmtvandssetpunkt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "dhw_temp_max": {
+        "name": "Højeste varmtvandssetpunkt",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_stop_outdoor_temp": {
+        "name": "Varmestop ved udetemperatur",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_cutoff_excess": {
+        "name": "Overtemperatursikring, margen",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_cutoff_delay": {
+        "name": "Overtemperatursikring, grænse",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_pump_speed": {
+        "name": "Pumpehastighed",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heat_curve_type": {
+        "name": "Varmekurvens type",
+        "state": {
+          "manual": "Manuel",
+          "calculated": "Beregnet",
+          "underfloor": "Gulvvarme",
+          "radiators": "Radiatorer"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_blocking_source": {
+        "name": "Varmen er blokeret af",
+        "state": {
+          "none": "Intet",
+          "unknown_source": "Ukendt årsag",
+          "contact": "Kontakt",
+          "floor_temp": "Gulvtemperatur",
+          "low_energy": "Lav energi",
+          "air_temp": "Lufttemperatur",
+          "dew_point": "Dugpunkt",
+          "outdoor_temp": "Udetemperatur",
+          "fault": "Fejl",
+          "high_temp_cutoff": "Overtemperatursikring",
+          "periodic_activation": "Periodisk aktivering",
+          "bms": "BMS",
+          "deadband": "Dødbånd",
+          "drying": "Affugtning",
+          "heating_cooling_mode": "Varme-/kølefunktion",
+          "insufficient_demand": "Utilstrækkeligt behov",
+          "cooldown_period": "Afkølingsperiode",
+          "source_not_released": "Varme-/kølekilde ikke frigivet",
+          "room_mode": "Rumfunktion",
+          "system_initializing": "Systemet starter",
+          "system_shutting_down": "Systemet lukker ned",
+          "no_output": "Ingen udgang",
+          "first_open_activation": "Første åbning",
+          "room_without_temp_source": "Rum uden temperaturkilde",
+          "elements_blocked": "Varme-/køleelementer blokeret",
+          "unknown_code": "Ukendt kode"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     },
     "switch": {
       "standby_enable": {
-        "name": "Standby"
+        "name": "Standby",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "vacation_enable": {
-        "name": "Ferie"
+        "name": "Ferie",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_block_request": {
-        "name": "Bloker varmt vand"
+        "name": "Bloker varmt vand",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_priority": {
-        "name": "Returbegrænsning har forrang"
+        "name": "Returbegrænsning har forrang",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     }
   },
@@ -370,12 +1358,23 @@
     "step": {
       "init": {
         "title": "Wavin Calefa Connect",
-        "description": "Kortlæg anlægget, så vi kan understøtte en firmware eller model, vi ikke kender endnu, eller optag, hvad det gør, for at finde årsagen til et problem.",
+        "description": "Vælg, hvor sikker en værdi skal være for at blive vist, kortlæg anlægget, så vi kan understøtte en firmware eller model, vi ikke kender endnu, eller optag, hvad det gør, for at finde årsagen til et problem.",
         "menu_options": {
+          "level": "Hvor sikre værdier skal være",
           "map_unit": "Kortlæg anlægget",
           "capture": "Optag ændringer (fejlfinding)",
           "capture_clear": "Ryd optagelserne",
           "capture_remap": "Kortlæg anlægget igen til optagelse"
+        }
+      },
+      "level": {
+        "title": "Hvor sikre værdier skal være",
+        "description": "Vælg, hvilke af anlæggets værdier der får en entitet.\n\n- **Bevist**: kun værdier, der er set følge displayet på en Calefa II, dens varme vand eller en ændret indstilling.\n- **Dokumenteret**: også værdier, som Wavins dokumentation eller en rapport navngiver, men som ikke er kontrolleret på anlægget endnu. Det er standard.\n- **Test**: alle værdier, også gæt, for eksempel cirkulationspumpens tilstand. De kan være forkerte.\n\nEn entitet, du udelader, beholder sit navn og sine indstillinger og kommer igen, når du vælger et niveau, der har den.",
+        "data": {
+          "level": "Vis"
+        },
+        "data_description": {
+          "level": "Hver entitets attribut Sikkerhed fortæller, hvor sikker dens værdi er."
         }
       },
       "capture": {
@@ -569,6 +1568,13 @@
         "pressure": "Varmetryk",
         "thermistor": "En termistor (T1-T7)",
         "mode": "Varmtvandstilstand"
+      }
+    },
+    "level": {
+      "options": {
+        "verified": "Bevist",
+        "documented": "Dokumenteret",
+        "test": "Test"
       }
     }
   },

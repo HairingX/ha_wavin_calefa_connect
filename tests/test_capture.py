@@ -286,7 +286,7 @@ async def test_the_options_turn_capture_on_with_its_settings_and_off_again(
     _stored(hass_storage, config_entry, await _mapped())
     flow = await _options(hass).async_init(config_entry.entry_id)
     assert flow["type"] is FlowResultType.MENU
-    assert flow["menu_options"] == ["map_unit", "capture", "capture_clear", "capture_remap"]
+    assert flow["menu_options"] == ["level", "map_unit", "capture", "capture_clear", "capture_remap"]
     form = await _options(hass).async_configure(flow["flow_id"], {"next_step_id": "capture"})
     assert form["type"] is FlowResultType.FORM and form["step_id"] == "capture"
     suggested = suggested_values(form)

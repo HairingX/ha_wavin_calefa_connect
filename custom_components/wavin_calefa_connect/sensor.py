@@ -17,9 +17,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from wavin_calefa_connect import (
+    BlockingSource,
     BoostPumpMode,
     CirculationState,
     FaultCode,
+    HeatCurveType,
     Key,
     ModbusMode,
     PointKey,
@@ -72,6 +74,7 @@ def _reading(
     diagnostic: bool = False,
     enabled: bool = True,
     measurement: bool = True,
+    unit: str | None = None,
 ) -> CalefaSensorDescription:
     return CalefaSensorDescription(
         key=str(point),
@@ -80,6 +83,7 @@ def _reading(
         device_class=device_class,
         # A code is a number without an order, which has no statistics.
         state_class=SensorStateClass.MEASUREMENT if measurement else None,
+        native_unit_of_measurement=unit,
         entity_category=EntityCategory.DIAGNOSTIC if diagnostic else None,
         entity_registry_enabled_default=enabled,
     )
@@ -104,6 +108,9 @@ def _code(point: Key[Any], *, enabled: bool = True) -> CalefaSensorDescription:
 
 _TEMPERATURE = SensorDeviceClass.TEMPERATURE
 
+KELVIN_SECONDS = "K·s"
+"""Degrees too warm times the seconds it lasts, which Home Assistant has no unit for."""
+
 SENSORS: tuple[CalefaSensorDescription, ...] = (
     # The unit
     _reading(PointKey.OUTDOOR_TEMP, _TEMPERATURE),
@@ -127,6 +134,8 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _reading(PointKey.DHW_COLD_WATER_TEMP, _TEMPERATURE),
     _reading(PointKey.DHW_COLD_WATER_FLOW, SensorDeviceClass.VOLUME_FLOW_RATE),
     _reading(PointKey.DHW_VALVE_POSITION, None),
+    _reading(PointKey.DHW_TEMP_MIN, _TEMPERATURE, diagnostic=True),
+    _reading(PointKey.DHW_TEMP_MAX, _TEMPERATURE, diagnostic=True),
     _reading(PointKey.DHW_BYPASS_TEMP, _TEMPERATURE, diagnostic=True),
     _reading(PointKey.DHW_CIRCULATION_INLET_TEMP, _TEMPERATURE, diagnostic=True),
     _enum(PointKey.DHW_CIRCULATION_STATE, CirculationState, diagnostic=True),
@@ -144,6 +153,13 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _reading(PointKey.HEATING_EXCHANGER_PRIMARY_RETURN_TEMP, _TEMPERATURE),
     _reading(PointKey.HEATING_PRESSURE, SensorDeviceClass.PRESSURE),
     _reading(PointKey.HEATING_VALVE_POSITION, None),
+    _meaning(
+        str(PointKey.HEATING_BLOCKING_SOURCE), PointKey.HEATING_BLOCKING_SOURCE, BlockingSource
+    ),
+    _enum(PointKey.HEAT_CURVE_TYPE, HeatCurveType, diagnostic=True),
+    _reading(PointKey.HEATING_STOP_OUTDOOR_TEMP, _TEMPERATURE, diagnostic=True),
+    _reading(PointKey.HEATING_CUTOFF_EXCESS, SensorDeviceClass.TEMPERATURE_DELTA, diagnostic=True),
+    _reading(PointKey.HEATING_CUTOFF_DELAY, None, diagnostic=True, unit=KELVIN_SECONDS),
     _reading(PointKey.HEATING_OFFSET, SensorDeviceClass.TEMPERATURE_DELTA, diagnostic=True),
     _reading(PointKey.HEATING_REGULATOR_P_GAIN, None, diagnostic=True, enabled=False),
     _reading(PointKey.HEATING_REGULATOR_I_TIME, None, diagnostic=True, enabled=False),
@@ -152,6 +168,7 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _code(PointKey.RETURN_LIMITER_MODE),
     _code(PointKey.HEATING_PUMP_DEMAND),
     _code(PointKey.HEATING_PUMP_STATE),
+    _reading(PointKey.HEATING_PUMP_SPEED, None, diagnostic=True),
     # The thermistor inputs, most of which the named temperatures above also read
     _reading(PointKey.THERMISTOR_T1_TEMP, _TEMPERATURE, diagnostic=True, enabled=False),
     _reading(PointKey.THERMISTOR_T2_TEMP, _TEMPERATURE, diagnostic=True, enabled=False),
@@ -182,7 +199,9 @@ class CalefaSensor(CalefaEntity, SensorEntity):
     """The value of one point."""
 
     def __init__(self, data: CalefaData, description: CalefaSensorDescription) -> None:
-        self._attr_native_unit_of_measurement = ha_unit(data.client, description.point)
+        self._attr_native_unit_of_measurement = (
+            description.native_unit_of_measurement or ha_unit(data.client, description.point)
+        )
         super().__init__(data, description)
 
     def _show(self) -> None:
