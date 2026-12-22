@@ -247,7 +247,12 @@ def test_the_guide_is_translated_with_its_placeholders_labels_and_suggestions(
     translations = _translations(language)
     options = translations["options"]
     steps = options["step"]
-    assert set(steps["init"]["menu_options"]) == {"map_unit"}
+    assert set(steps["init"]["menu_options"]) == {
+        "map_unit",
+        "capture",
+        "capture_clear",
+        "capture_remap",
+    }
     start = steps["map_start"]["description"]
     assert all(f"{{{key}}}" in start for key in ("unit", "firmware", "report_url"))
     assert set(steps["map_start"]["data"]) == set(steps["map_start"]["data_description"]) == {
@@ -305,11 +310,14 @@ def test_the_guide_is_translated_with_its_placeholders_labels_and_suggestions(
 # ================================================================================= guide
 
 
-async def test_the_options_open_on_a_menu_of_the_guide(
+async def test_the_options_open_on_a_menu_of_the_guide_and_capture(
     hass: HomeAssistant, loaded: CalefaData, config_entry: MockConfigEntry
 ) -> None:
     menu: ConfigFlowResult = await _options(hass).async_init(config_entry.entry_id)
-    assert (menu.get("type"), menu.get("menu_options")) == (FlowResultType.MENU, ["map_unit"])
+    assert (menu.get("type"), menu.get("menu_options")) == (
+        FlowResultType.MENU,
+        ["map_unit", "capture", "capture_clear", "capture_remap"],
+    )
 
 
 async def test_a_unit_is_scanned_tested_and_commented_register_by_register_and_every_test_is_stored(

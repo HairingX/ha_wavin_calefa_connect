@@ -1,6 +1,6 @@
 """What a bug report needs to show the unit works: the versions, the unit's model and firmware,
 every value with its quality, what is missing, the latest writes with how each ended, how the link
-answers, the unit's mappings, and the faults no known alarm explained."""
+answers, the unit's mappings, the faults no known alarm explained, and what capture recorded."""
 
 from __future__ import annotations
 
@@ -21,9 +21,10 @@ from wavin_calefa_connect import (
     port_from_serial_number,
 )
 
-from .const import DOMAIN
+from .capture import redacted
+from .const import CONF_CAPTURE, DOMAIN
 from .data import CalefaConfigEntry, value
-from .mapping import load_mappings
+from .mapping import IDENTIFYING_KEYS, load_mappings
 from .unknown_alarms import load_unknown_alarms
 
 REDACTED = "**REDACTED**"
@@ -32,9 +33,8 @@ REDACTED_SETTINGS = (CONF_HOST, CONF_PORT)
 """The settings that locate or identify the unit: its port holds the last digits of its serial
 number."""
 
-REDACTED_VALUES = ("serial_number", "location_name")
-"""The keys whose values identify the unit or its owner; the serial number's prefix says only
-which kind of unit it is."""
+REDACTED_VALUES = IDENTIFYING_KEYS
+"""The keys whose values identify the unit or its owner."""
 
 LIBRARIES = ("wavin_calefa_connect", "modbus_event_connect", "event_connect")
 """The libraries whose installed versions a report names."""
@@ -50,8 +50,10 @@ async def async_get_config_entry_diagnostics(
     says whether the port is 1 followed by the serial number's last four digits. `writes` holds the latest
     writes of each key, the newest last, each with how it ended and the first read of the key
     after it. `mappings` holds the unit's stored mappings, and `unknown_alarms` the faults no known
-    alarm bit explained, with what came and went with each; neither holds the unit's serial number,
-    its network address or its location's name.
+    alarm bit explained, with what came and went with each. `capture` says whether capture is on
+    in the options, then holds everything captured: its `summary` first, with each rule's counters,
+    then each rule's occurrences and captures, the map and the latest full read. None of them
+    holds the unit's serial number, its network address or its location's name.
     """
     client = entry.runtime_data.client
     integration = await async_get_integration(hass, DOMAIN)
@@ -94,6 +96,10 @@ async def async_get_config_entry_diagnostics(
         "link": link,
         "mappings": await load_mappings(hass, entry.entry_id),
         "unknown_alarms": await load_unknown_alarms(hass, entry.entry_id),
+        "capture": {
+            "enabled": bool(entry.options.get(CONF_CAPTURE, False)),
+            **redacted(client.capture.export()),
+        },
     }
 
 

@@ -235,6 +235,35 @@ The latest three mappings of a unit are kept, each with up to 30 tests and 100 v
 display, and are deleted with the integration. A mapping holds the unit's model, firmware and
 every value the scans read; never the unit's address, serial number or location name.
 
+## Capture changes (debugging)
+
+A debugging aid, off by default and new, so it may change in any release. Settings > Devices &
+services > Wavin Calefa Connect > Configure > **Capture changes (debugging)**: tick it on, and
+choose how many captures of each kind to keep (10-200, 50 by default) and how large everything
+captured may grow (1-20 MB, 10 by default). While it is off, nothing of it runs.
+
+- When it is turned on, every address of the unit is read once, to find the registers it has;
+  that can take a long while, and the unit is read as usual meanwhile.
+- Then the integration watches the values it reads anyway. Each time the display shows a fault
+  code, an alarm or warning comes on, the heating pump or what it is asked for changes, input
+  register 7705 (guessed to be the pump's state) changes, or a setting changes, every register is
+  read: when it starts, two minutes later, and when it ends. What changed is kept.
+- Of each kind, the first 10 captures are kept, and the latest up to the number chosen. Every
+  occurrence is counted, also those not kept. When everything passes the size chosen, the oldest
+  captures are left out of what is saved and of the diagnostics.
+- What is captured is saved with the unit, at most a minute after it changed, and when Home
+  Assistant stops; it survives a restart and is in Home Assistant's backups. Turning capture off
+  keeps it; **Clear the captures** in the same menu forgets it, and it is deleted with the entry.
+- **Map the unit again for capture** reads every address again. Use it after a firmware update:
+  the map is not made again by itself then.
+- The captures are in the diagnostics, under `capture`: its `summary` first, with what was
+  captured of each kind, then every capture. The serial number, the unit's network address and
+  its location name are never saved or shown.
+- If the saved captures cannot be read, such as after going back to an older release, the file is
+  renamed, not deleted, the log says so, and capture starts empty.
+- A change shorter than the time between two reads of what it watches is missed, and a change
+  while Home Assistant was not running has nothing to compare with.
+
 ## Troubleshooting
 
 - **"Nothing answered at this address, port and unit ID."** Check the network cable in the LAN
@@ -283,8 +312,9 @@ an alarm entity of its own.
   versions; the unit's model and firmware; every value the unit reports, with its quality, its raw
   registers, how certain it is, when it was read and how many reads of it have failed in a row;
   under `writes`, the latest writes of each setting; how the link answers; whether the port
-  follows the serial number; under `mappings` the unit's mappings; and under `unknown_alarms`
-  what changed with the faults no known alarm explains. The address, port, serial number, the
+  follows the serial number; under `mappings` the unit's mappings; under `unknown_alarms`
+  what changed with the faults no known alarm explains; and under `capture` what
+  [capture](#capture-changes-debugging) recorded. The address, port, serial number, the
   unit's network address and location name are left out.
 - **Enable debug logging** from the same menu to log the integration and the libraries it uses.
 
@@ -314,7 +344,7 @@ an alarm entity of its own.
 
 Settings > Devices & services > Wavin Calefa Connect > the three dots > Delete. Uninstall it in
 HACS, or delete `custom_components/wavin_calefa_connect`, and restart Home Assistant. The unit's
-mappings and its unknown faults are deleted with the entry.
+mappings, its unknown faults and its captures are deleted with the entry.
 
 ## Disclaimer
 

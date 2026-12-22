@@ -370,10 +370,37 @@
     "step": {
       "init": {
         "title": "Wavin Calefa Connect",
-        "description": "Kortlæg anlægget, så vi kan understøtte en firmware eller model, vi ikke kender endnu.",
+        "description": "Kortlæg anlægget, så vi kan understøtte en firmware eller model, vi ikke kender endnu, eller optag, hvad det gør, for at finde årsagen til et problem.",
         "menu_options": {
-          "map_unit": "Kortlæg anlægget"
+          "map_unit": "Kortlæg anlægget",
+          "capture": "Optag ændringer (fejlfinding)",
+          "capture_clear": "Ryd optagelserne",
+          "capture_remap": "Kortlæg anlægget igen til optagelse"
         }
+      },
+      "capture": {
+        "title": "Optag ændringer (fejlfinding)",
+        "description": "En hjælp til fejlfinding. Mens den er slået til, læses hver adresse i anlægget én gang for at finde dets registre, hvilket kan tage lang tid; imens læses anlægget som normalt. Derefter læses alle registre, hver gang anlægget viser en fejlkode, en alarm eller advarsel kommer, varmepumpen skifter, eller en indstilling ændres: når det begynder, to minutter senere og når det slutter, og det, der ændrede sig, gemmes. Slå den til i en uge eller nogle få, og hent så diagnosticeringen: optagelserne er i den. Slås den fra, beholdes det optagne, indtil du rydder det.",
+        "data": {
+          "capture": "Optag ændringer",
+          "captures_per_rule": "Optagelser gemt af hver slags",
+          "capture_max_megabytes": "Største samlede størrelse"
+        },
+        "data_description": {
+          "capture": "Slået fra som standard. Mens den er slået fra, kører intet af den.",
+          "captures_per_rule": "Af hver slags optagelse gemmes altid de første 10, og de seneste op til dette antal. Hver gang tælles med, også dem, der ikke gemmes.",
+          "capture_max_megabytes": "Når alt det optagne bliver større end dette, udelades de ældste optagelser af det gemte og af diagnosticeringen; de første og optællingerne bliver."
+        }
+      },
+      "capture_clear": {
+        "title": "Ryd optagelserne",
+        "description": "Glem alt, der er optaget af dette anlæg, med optællingerne. Mens optagelse er slået fra, glemmes kortet over anlæggets registre også.",
+        "submit": "Ryd"
+      },
+      "capture_remap": {
+        "title": "Kortlæg anlægget igen til optagelse",
+        "description": "Læs hver adresse i anlægget igen for at finde dets registre, som efter en firmwareopdatering. Mens optagelse er slået til, begynder det med det samme og kan tage lang tid; mens den er slået fra, sker det, næste gang optagelse slås til.",
+        "submit": "Kortlæg igen"
       },
       "map_start": {
         "title": "Kortlæg anlægget",
@@ -475,7 +502,9 @@
       "mapping_gone_test": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste test blev ikke gemt.",
       "mapping_gone_reading": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste værdi blev ikke gemt.",
       "mapping_gone_comments": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: kommentarerne til den sidste test blev ikke gemt.",
-      "mapping_gone_final": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste skanning blev ikke gemt."
+      "mapping_gone_final": "Der er gemt tre nyere kortlægninger af dette anlæg imens, så denne gemmes ikke længere: den sidste skanning blev ikke gemt.",
+      "capture_cleared": "Optagelserne af dette anlæg er ryddet.",
+      "capture_remapped": "Anlægget kortlægges igen til optagelse."
     }
   },
   "selector": {

@@ -26,6 +26,7 @@ from wavin_calefa_connect import (
 )
 
 from . import binary_sensor, number, select, sensor, switch
+from .capture import CaptureKeeper, remove_captures
 from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL, UNKNOWN_FIRMWARE_ISSUE
 from .data import CalefaConfigEntry, CalefaData, new_client, value
 from .entity import CalefaEntityDescription, unique_id
@@ -83,6 +84,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bo
         _remove_lost_entities(hass, entry)
         entry.runtime_data.unknown_alarms = UnknownAlarmWatch(hass, entry)
         await entry.runtime_data.unknown_alarms.async_start()
+        entry.runtime_data.capture = CaptureKeeper(hass, entry, client.capture)
+        await entry.runtime_data.capture.async_start()
     except BaseException:
         await client.disconnect()
         raise
@@ -106,17 +109,21 @@ async def async_unload_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> b
     if data.unknown_alarms is not None:
         await data.unknown_alarms.async_stop()
     if data.poller is not None:
-        # Stopped before the disconnect, so no read runs against a closing connection.
+        # Stopped before the disconnect, so no read runs against a closing connection, and
+        # before the captures' last save, so nothing captured after it is lost.
         data.poller.cancel()
         await asyncio.wait([data.poller])
+    if data.capture is not None:
+        await data.capture.async_stop()
     await data.client.disconnect()
     return True
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> None:
-    """Remove the unit's stored mappings and unknown faults with its entry."""
+    """Remove the unit's stored mappings, unknown faults and captures with its entry."""
     await remove_mappings(hass, entry.entry_id)
     await remove_unknown_alarms(hass, entry.entry_id)
+    await remove_captures(hass, entry.entry_id)
 
 
 def unit_identifier(data: CalefaData) -> tuple[str, str]:

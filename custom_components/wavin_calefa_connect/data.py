@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from wavin_calefa_connect import Client, Key, create_client, find_port
 
 if TYPE_CHECKING:
+    from .capture import CaptureKeeper
     from .unknown_alarms import UnknownAlarmWatch
 
 type CalefaConfigEntry = ConfigEntry[CalefaData]
@@ -26,6 +27,8 @@ class CalefaData:
     poller: asyncio.Task[None] | None = field(default=None, repr=False)
     unknown_alarms: UnknownAlarmWatch | None = field(default=None, repr=False)
     """What watches the unit for faults no known alarm bit explains, once the entry is set up."""
+    capture: CaptureKeeper | None = field(default=None, repr=False)
+    """What keeps the unit's captures and turns capture on and off, once the entry is set up."""
 
 
 def new_client(host: str, port: int, unit_id: int) -> Client:

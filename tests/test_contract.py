@@ -149,6 +149,12 @@ def test_danish_translates_exactly_what_english_does() -> None:
     assert set(_paths(_translations("da"))) == set(_paths(_translations("en")))
 
 
+@pytest.mark.parametrize("language", ["en", "da"])
+def test_a_translation_file_is_written_as_json_formats_it(language: str) -> None:
+    text = (INTEGRATION / "translations" / f"{language}.json").read_text(encoding="utf-8")
+    assert text == json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n"
+
+
 def test_danish_uses_the_placeholders_english_does() -> None:
     english = dict(_leaves(_translations("en")))
     for path, text in _leaves(_translations("da")):
