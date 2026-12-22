@@ -240,7 +240,7 @@ every value the scans read; never the unit's address, serial number or location 
 A debugging aid, off by default and new, so it may change in any release. Settings > Devices &
 services > Wavin Calefa Connect > Configure > **Capture changes (debugging)**: tick it on, and
 choose how many captures of each kind to keep (10-200, 50 by default) and how large everything
-captured may grow (1-50 MB, 10 by default). While it is off, nothing of it runs.
+captured may grow (1-20 MB, 10 by default). While it is off, nothing of it runs.
 
 - When it is turned on, every address of the unit is read once, to find the registers it has;
   that can take a long while, and the unit is read as usual meanwhile.

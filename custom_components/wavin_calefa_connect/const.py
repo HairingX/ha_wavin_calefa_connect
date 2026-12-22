@@ -62,7 +62,7 @@ CAPTURES_PER_RULE_RANGE: Final = (10, 200)
 CAPTURE_MAX_MB: Final = 10
 """Megabytes everything captured may grow to unless the user chooses otherwise."""
 
-CAPTURE_MAX_MB_RANGE: Final = (1, 50)
+CAPTURE_MAX_MB_RANGE: Final = (1, 20)
 """The megabytes the user may choose: the diagnostics hold all of it, and Home Assistant writes
 them out in one piece."""
 

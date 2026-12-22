@@ -108,12 +108,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> b
     data = entry.runtime_data
     if data.unknown_alarms is not None:
         await data.unknown_alarms.async_stop()
-    if data.capture is not None:
-        await data.capture.async_stop()
     if data.poller is not None:
-        # Stopped before the disconnect, so no read runs against a closing connection.
+        # Stopped before the disconnect, so no read runs against a closing connection, and
+        # before the captures' last save, so nothing captured after it is lost.
         data.poller.cancel()
         await asyncio.wait([data.poller])
+    if data.capture is not None:
+        await data.capture.async_stop()
     await data.client.disconnect()
     return True
 

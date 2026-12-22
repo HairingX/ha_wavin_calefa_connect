@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
 from homeassistant.core import Event, HassJob, HomeAssistant, callback
 from homeassistant.exceptions import UnsupportedStorageVersionError
 from homeassistant.helpers.event import async_call_later
@@ -23,7 +23,13 @@ from homeassistant.helpers.json import json_dumps
 from homeassistant.helpers.storage import STORAGE_DIR, Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.json import json_loads
-from wavin_calefa_connect import Capture, CaptureFormatError, CaptureSettings, RawAddress
+from wavin_calefa_connect import (
+    Capture,
+    CaptureFormatError,
+    CaptureSettings,
+    ClientError,
+    RawAddress,
+)
 
 from .const import (
     CAPTURE_MAX_MB,
@@ -91,8 +97,8 @@ def _set_aside(path: str, when: datetime) -> str:
 
 class CaptureKeeper:
     """Loads what was captured for a config entry, turns capture on as its options say, and saves
-    what is captured: at most `CAPTURE_SAVE_DELAY` after it changed, when Home
-    Assistant stops, and when the entry unloads."""
+    what is captured: at most `CAPTURE_SAVE_DELAY` after it changed, at Home Assistant's final
+    write when it stops, and when the entry unloads."""
 
     def __init__(self, hass: HomeAssistant, entry: CalefaConfigEntry, capture: Capture) -> None:
         self._hass = hass
@@ -111,24 +117,39 @@ class CaptureKeeper:
         """Load what was captured before, and turn capture on if the options say so.
 
         Stored data that cannot be read is renamed and kept, with a warning; capture then starts
-        empty.
+        empty. Capture that cannot start, such as with options out of range, stays off and
+        unsaved until the entry is set up again, with a warning.
         """
         await self._async_load()
+        # Saved at the final write, as by then Home Assistant has stopped every background task,
+        # polling among them: nothing captured after the save is lost.
         self._unsubscribe = [
             self._capture.subscribe(self._changed),
-            self._hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._async_stopping),
+            self._hass.bus.async_listen(EVENT_HOMEASSISTANT_FINAL_WRITE, self._async_final_write),
         ]
-        settings = capture_settings(self._entry.options)
-        if settings is not None:
-            self._capture.start(settings)
+        try:
+            settings = capture_settings(self._entry.options)
+            if settings is not None:
+                self._capture.start(settings)
+        except (ValueError, ClientError) as err:
+            self._capture.stop()
+            self._unsubscribe_all()
+            _LOGGER.warning(
+                "Capture of %s cannot start (%s); it stays off until the entry is set up again",
+                self._entry.title,
+                err,
+            )
 
     async def async_stop(self) -> None:
-        """Stop saving, and save what is not saved yet; capture goes on until the client is let
-        go of."""
+        """Stop saving, and save what is not saved yet; called once the unit is no longer
+        polled, so that nothing captured after the save is lost."""
+        self._unsubscribe_all()
+        await self.async_save()
+
+    def _unsubscribe_all(self) -> None:
         for unsubscribe in self._unsubscribe:
             unsubscribe()
         self._unsubscribe = []
-        await self.async_save()
 
     async def async_save(self) -> None:
         """Save what is captured now, if it changed since it was last saved."""
@@ -161,8 +182,7 @@ class CaptureKeeper:
         self._cancel_save = None
         self._entry.async_create_task(self._hass, self.async_save(), "capture save")
 
-    async def _async_stopping(self, _event: Event) -> None:
-        # Saved while Home Assistant stops, the Store writes it in its final write.
+    async def _async_final_write(self, _event: Event) -> None:
         await self.async_save()
 
     async def _async_load(self) -> None:

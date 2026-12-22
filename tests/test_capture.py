@@ -19,7 +19,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.helpers import storage
@@ -330,7 +330,7 @@ async def test_the_options_turn_capture_on_with_its_settings_and_off_again(
         {CONF_CAPTURE: True, CONF_CAPTURES_PER_RULE: 9, CONF_CAPTURE_MAX_MB: 10},
         {CONF_CAPTURE: True, CONF_CAPTURES_PER_RULE: 201, CONF_CAPTURE_MAX_MB: 10},
         {CONF_CAPTURE: True, CONF_CAPTURES_PER_RULE: 50, CONF_CAPTURE_MAX_MB: 0},
-        {CONF_CAPTURE: True, CONF_CAPTURES_PER_RULE: 50, CONF_CAPTURE_MAX_MB: 51},
+        {CONF_CAPTURE: True, CONF_CAPTURES_PER_RULE: 50, CONF_CAPTURE_MAX_MB: 21},
     ],
 )
 async def test_the_options_refuse_settings_out_of_their_range(
@@ -425,33 +425,73 @@ async def test_a_capture_is_saved_a_minute_after_it_changed_and_loaded_after_a_r
     assert _summary(data.client)["map"]["state"] == "complete"
 
 
-async def test_what_is_not_saved_yet_is_saved_when_the_entry_unloads(
+def _watch_the_last_export(data: CalefaData, monkeypatch: pytest.MonkeyPatch) -> list[bool]:
+    """Whether the unit was still polled at each export from now on."""
+    polled: list[bool] = []
+    capture = data.client.capture
+    export = capture.export
+
+    def watched() -> dict[str, object]:
+        polled.append(data.poller is not None and not data.poller.done())
+        return export()
+
+    monkeypatch.setattr(capture, "export", watched)
+    return polled
+
+
+async def test_what_is_not_saved_yet_is_saved_when_the_entry_unloads_once_polling_stopped(
     hass: HomeAssistant,
     hass_storage: dict[str, Any],
     capturing: tuple[MockConfigEntry, CalefaData],
     unit: SimulatedModbusDevice,
     clock: FakeClock,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry, data = capturing
     unit.input_registers[10670] = 29
     await _poll(hass, data, clock)
+    polled_while_saving = _watch_the_last_export(data, monkeypatch)
     await _unload(hass, entry)
     assert len(_saved(hass_storage, entry)["captures"]["fault_code"]) == 1
+    assert polled_while_saving == [False]
 
 
-async def test_what_is_not_saved_yet_is_saved_when_home_assistant_stops(
+async def test_what_is_not_saved_yet_is_saved_when_home_assistant_stops_once_polling_stopped(
     hass: HomeAssistant,
     hass_storage: dict[str, Any],
     capturing: tuple[MockConfigEntry, CalefaData],
     unit: SimulatedModbusDevice,
     clock: FakeClock,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry, data = capturing
     unit.input_registers[10670] = 29
     await _poll(hass, data, clock)
-    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
-    await hass.async_block_till_done()
+    polled_while_saving = _watch_the_last_export(data, monkeypatch)
+    await hass.async_stop()
     assert len(_saved(hass_storage, entry)["captures"]["fault_code"]) == 1
+    assert polled_while_saving == [False]
+
+
+async def test_capture_that_cannot_start_stays_off_and_the_entry_sets_up(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    entry = _entry({**ON, CONF_CAPTURES_PER_RULE: 5})
+    _stored(hass_storage, entry, await _mapped())
+    data = await _set_up(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert not data.client.capture.running
+    assert "cannot start" in caplog.text
+    # Nothing of this run is saved: what was stored stays as it was.
+    hass_storage.pop(storage_key(entry.entry_id))
+    data.client.capture.clear()
+    await _a_minute_later(hass)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_FINAL_WRITE)
+    await hass.async_block_till_done()
+    await _unload(hass, entry)
+    assert storage_key(entry.entry_id) not in hass_storage
 
 
 async def test_nothing_is_saved_while_nothing_changed(
