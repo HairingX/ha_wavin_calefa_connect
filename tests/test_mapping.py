@@ -248,6 +248,7 @@ def test_the_guide_is_translated_with_its_placeholders_labels_and_suggestions(
     options = translations["options"]
     steps = options["step"]
     assert set(steps["init"]["menu_options"]) == {
+        "level",
         "map_unit",
         "capture",
         "capture_clear",
@@ -316,7 +317,7 @@ async def test_the_options_open_on_a_menu_of_the_guide_and_capture(
     menu: ConfigFlowResult = await _options(hass).async_init(config_entry.entry_id)
     assert (menu.get("type"), menu.get("menu_options")) == (
         FlowResultType.MENU,
-        ["map_unit", "capture", "capture_clear", "capture_remap"],
+        ["level", "map_unit", "capture", "capture_clear", "capture_remap"],
     )
 
 

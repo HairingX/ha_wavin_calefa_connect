@@ -13,7 +13,7 @@ from homeassistant.helpers.entity import Entity, EntityDescription
 
 from wavin_calefa_connect import DataValue, InvalidValueError, Key, Status
 
-from .const import DOMAIN
+from .const import ATTR_CERTAINTY, DOMAIN
 from .data import CalefaData, value
 
 
@@ -41,6 +41,16 @@ def writable[D: CalefaEntityDescription](
     ]
 
 
+def left_out[D: CalefaEntityDescription](data: CalefaData, descriptions: Iterable[D]) -> list[D]:
+    """The descriptions of the points the unit has, but not at the level the client reads."""
+    absent = set(data.client.unavailable_reasons)
+    return [
+        description
+        for description in descriptions
+        if not data.client.has(description.point) and description.point not in absent
+    ]
+
+
 def unique_id(data: CalefaData, description: CalefaEntityDescription) -> str:
     """The unique id of the entity `description` describes: it never changes."""
     return f"{data.serial_number}_{description.key}"
@@ -58,16 +68,23 @@ class CalefaEntity(Entity):
     A subclass sets its `_attr_` values in `_show`, which runs here, before HA reads the
     entity's capabilities, and then on every change of its point and of whether the unit
     answers. What `_show` uses is set before calling this constructor.
+
+    Its state attribute `certainty` is how certain the point's value is.
     """
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    # It changes only with the libraries, which a restart loads.
+    _unrecorded_attributes = frozenset({ATTR_CERTAINTY})
 
     def __init__(self, data: CalefaData, description: CalefaEntityDescription) -> None:
         self.entity_description = description
         self._client = data.client
         self._key = description.point
         self._attr_unique_id = unique_id(data, description)
+        self._attr_extra_state_attributes = {
+            ATTR_CERTAINTY: str(data.client.points[description.point].certainty)
+        }
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, data.serial_number)})
         self._added = False
         self._changed()

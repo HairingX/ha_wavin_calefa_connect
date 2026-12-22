@@ -18,6 +18,7 @@ from wavin_calefa_connect import (
     CannotConnectError,
     Client,
     Key,
+    Level,
     PointKey,
     UnsupportedDeviceError,
     firmware_known,
@@ -27,9 +28,16 @@ from wavin_calefa_connect import (
 
 from . import binary_sensor, number, select, sensor, switch
 from .capture import CaptureKeeper, remove_captures
-from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL, UNKNOWN_FIRMWARE_ISSUE
+from .const import (
+    CONF_LEVEL,
+    CONF_UNIT_ID,
+    DEFAULT_LEVEL,
+    DOMAIN,
+    MAPPING_REPORT_URL,
+    UNKNOWN_FIRMWARE_ISSUE,
+)
 from .data import CalefaConfigEntry, CalefaData, new_client, value
-from .entity import CalefaEntityDescription, unique_id
+from .entity import CalefaEntityDescription, left_out, unique_id
 from .mapping import remove_mappings
 from .unknown_alarms import UnknownAlarmWatch, remove_unknown_alarms
 
@@ -44,13 +52,23 @@ DESCRIBED: Mapping[Platform, Callable[[CalefaData], Sequence[CalefaEntityDescrip
 }
 """What each platform makes an entity of, for the unit a config entry holds."""
 
+DESCRIPTIONS: Mapping[Platform, Sequence[CalefaEntityDescription]] = {
+    Platform.BINARY_SENSOR: binary_sensor.BINARY_SENSORS,
+    Platform.NUMBER: number.NUMBERS,
+    Platform.SELECT: select.SELECTS,
+    Platform.SENSOR: sensor.SENSORS,
+    Platform.SWITCH: switch.SWITCHES,
+}
+"""What each platform can make an entity of, whatever the unit has."""
+
 PLATFORMS: list[Platform] = list(DESCRIBED)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CalefaConfigEntry) -> bool:
     """Connect to the unit, create its entities and start reading it."""
     host: str = entry.data[CONF_HOST]
-    client = new_client(host, entry.data[CONF_PORT], entry.data[CONF_UNIT_ID])
+    level = Level(entry.options.get(CONF_LEVEL, DEFAULT_LEVEL))
+    client = new_client(host, entry.data[CONF_PORT], entry.data[CONF_UNIT_ID], level)
     try:
         await client.connect()
     except CannotConnectError as err:
@@ -184,6 +202,9 @@ def _remove_lost_entities(hass: HomeAssistant, entry: CalefaConfigEntry) -> None
     """Remove the entities of points the unit no longer has, such as after a firmware update,
     and those of a domain a point is no longer shown in.
 
+    An entity the chosen level leaves out stays in the registry, with its name and settings, for
+    a level that has it again.
+
     What is kept is worked out from the descriptions, not from the entities made, so the
     entities of a platform that failed to set up are kept.
     """
@@ -193,6 +214,10 @@ def _remove_lost_entities(hass: HomeAssistant, entry: CalefaConfigEntry) -> None
         (str(platform), unique_id(data, description))
         for platform, descriptions in DESCRIBED.items()
         for description in descriptions(data)
+    } | {
+        (str(platform), unique_id(data, description))
+        for platform, descriptions in DESCRIPTIONS.items()
+        for description in left_out(data, descriptions)
     }
     for found in er.async_entries_for_config_entry(registry, entry.entry_id):
         if (found.domain, found.unique_id) not in described:

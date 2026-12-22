@@ -56,114 +56,474 @@
   "entity": {
     "binary_sensor": {
       "system_warning": {
-        "name": "System warning"
+        "name": "System warning",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "system_error": {
-        "name": "System error"
+        "name": "System error",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_low_energy": {
-        "name": "Low energy"
+        "name": "Low energy",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_temp_high": {
-        "name": "Hot water temperature high"
+        "name": "Hot water temperature high",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_motor_failure": {
-        "name": "Hot water motor failure"
+        "name": "Hot water motor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_inlet_sensor_failure": {
-        "name": "District heating inlet sensor failure"
+        "name": "District heating inlet sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_return_sensor_failure": {
-        "name": "District heating return sensor failure"
+        "name": "District heating return sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_sensor_failure": {
-        "name": "Hot water sensor failure"
+        "name": "Hot water sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_cold_water_sensor_failure": {
-        "name": "Cold water sensor failure"
+        "name": "Cold water sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_high": {
-        "name": "Pressure high"
+        "name": "Pressure high",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_low": {
-        "name": "Pressure low"
+        "name": "Pressure low",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_critical_low": {
-        "name": "Pressure critically low"
+        "name": "Pressure critically low",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_flow_sensor_failure": {
-        "name": "Flow sensor failure"
+        "name": "Flow sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_no_secondary_pressure": {
-        "name": "No secondary pressure"
+        "name": "No secondary pressure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_pressure_sensor_failure": {
-        "name": "Pressure sensor failure"
+        "name": "Pressure sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_inlet_frost_protection": {
-        "name": "District heating inlet frost protection"
+        "name": "District heating inlet frost protection",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_motor_stuck": {
-        "name": "Hot water motor stuck"
+        "name": "Hot water motor stuck",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_inlet_sensor_failure": {
-        "name": "Heating inlet sensor failure"
+        "name": "Heating inlet sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_exchanger_primary_return_sensor_failure": {
-        "name": "Heating exchanger primary return sensor failure"
+        "name": "Heating exchanger primary return sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "outdoor_sensor_failure": {
-        "name": "Outdoor sensor failure"
+        "name": "Outdoor sensor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_motor_failure": {
-        "name": "Heating motor failure"
+        "name": "Heating motor failure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_high_temp_cutoff": {
-        "name": "Heating high-temperature cut-off"
+        "name": "Heating high-temperature cut-off",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_inlet_frost_protection": {
-        "name": "Heating inlet frost protection"
+        "name": "Heating inlet frost protection",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_active": {
-        "name": "Heating active"
+        "name": "Heating active",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_circulation_pump_present": {
-        "name": "Circulation pump fitted"
+        "name": "Circulation pump fitted",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pressure_critically_low": {
-        "name": "Heating pressure critically low"
+        "name": "Heating pressure critically low",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_exclude_from_vacation": {
-        "name": "Hot water excluded from vacation"
+        "name": "Hot water excluded from vacation",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_exclude_from_standby": {
-        "name": "Hot water excluded from standby"
+        "name": "Hot water excluded from standby",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     },
     "number": {
       "room_temp_set": {
-        "name": "Room temperature setpoint"
+        "name": "Room temperature setpoint",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_eco": {
-        "name": "Room temperature, eco"
+        "name": "Room temperature, eco",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_comfort": {
-        "name": "Room temperature, comfort"
+        "name": "Room temperature, comfort",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_extra_comfort": {
-        "name": "Room temperature, extra comfort"
+        "name": "Room temperature, extra comfort",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heat_curve_slope": {
-        "name": "Heat curve slope"
+        "name": "Heat curve slope",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heat_curve_supply_min": {
-        "name": "Minimum inlet temperature"
+        "name": "Minimum inlet temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heat_curve_supply_max": {
-        "name": "Maximum inlet temperature"
+        "name": "Maximum inlet temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_max_temp": {
-        "name": "Maximum return temperature"
+        "name": "Maximum return temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     },
     "select": {
@@ -174,126 +534,526 @@
           "schedule_adaptive": "Adaptive schedule",
           "eco": "Eco",
           "comfort": "Comfort"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
         }
       }
     },
     "sensor": {
       "outdoor_temp": {
-        "name": "Outdoor temperature"
+        "name": "Outdoor temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "outdoor_temp_filtered": {
-        "name": "Outdoor temperature, filtered"
+        "name": "Outdoor temperature, filtered",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "outdoor_temp_averaged": {
-        "name": "Outdoor temperature, averaged"
+        "name": "Outdoor temperature, averaged",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "location_name": {
-        "name": "Location name"
+        "name": "Location name",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_temp": {
-        "name": "Hot water temperature"
+        "name": "Hot water temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_temp_set": {
-        "name": "Hot water setpoint"
+        "name": "Hot water setpoint",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_inlet_temp": {
-        "name": "District heating inlet temperature"
+        "name": "District heating inlet temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_source_return_temp": {
-        "name": "District heating return temperature"
+        "name": "District heating return temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_cold_water_temp": {
-        "name": "Cold water temperature"
+        "name": "Cold water temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_cold_water_flow": {
-        "name": "Cold water flow"
+        "name": "Cold water flow",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_valve_position": {
-        "name": "Hot water valve opening"
+        "name": "Hot water valve opening",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_bypass_temp": {
-        "name": "Hot water bypass temperature"
+        "name": "Hot water bypass temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_circulation_inlet_temp": {
-        "name": "Circulation inlet temperature"
+        "name": "Circulation inlet temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_state": {
-        "name": "Hot water state code"
+        "name": "Hot water state code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_blocking_source": {
-        "name": "Hot water blocking source code"
+        "name": "Hot water blocking source code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_boost_pump_state": {
-        "name": "Boost pump state code"
+        "name": "Boost pump state code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_regulator_phase": {
-        "name": "Hot water regulator phase code"
+        "name": "Hot water regulator phase code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_access_level": {
-        "name": "Display access level"
+        "name": "Display access level",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "room_temp_target_active": {
-        "name": "Active room target temperature"
+        "name": "Active room target temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_supply_temp": {
-        "name": "Heating inlet temperature"
+        "name": "Heating inlet temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_supply_temp_target": {
-        "name": "Heating inlet target temperature"
+        "name": "Heating inlet target temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_exchanger_primary_return_temp": {
-        "name": "Heating exchanger primary return temperature"
+        "name": "Heating exchanger primary return temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pressure": {
-        "name": "Heating pressure"
+        "name": "Heating pressure",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_valve_position": {
-        "name": "Heating valve opening"
+        "name": "Heating valve opening",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_offset": {
-        "name": "Heating offset"
+        "name": "Heating offset",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_regulator_p_gain": {
-        "name": "Heating regulator gain"
+        "name": "Heating regulator gain",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_regulator_i_time": {
-        "name": "Heating regulator integration time"
+        "name": "Heating regulator integration time",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_min_temp": {
-        "name": "Minimum return temperature"
+        "name": "Minimum return temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_max_gain": {
-        "name": "Return maximum gain"
+        "name": "Return maximum gain",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_mode": {
-        "name": "Return limiter mode code"
+        "name": "Return limiter mode code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pump_demand": {
-        "name": "Pump demand code"
+        "name": "Pump demand code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "heating_pump_state": {
-        "name": "Pump state code"
+        "name": "Pump state code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t1_temp": {
-        "name": "T1 temperature"
+        "name": "T1 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t2_temp": {
-        "name": "T2 temperature"
+        "name": "T2 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t3_temp": {
-        "name": "T3 temperature"
+        "name": "T3 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t4_temp": {
-        "name": "T4 temperature"
+        "name": "T4 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t5_temp": {
-        "name": "T5 temperature"
+        "name": "T5 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t6_temp": {
-        "name": "T6 temperature"
+        "name": "T6 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "thermistor_t7_temp": {
-        "name": "T7 temperature"
+        "name": "T7 temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "modbus_mode": {
         "name": "Modbus mode",
@@ -302,6 +1062,16 @@
           "read_only": "Read only",
           "read_write": "Read and write",
           "write_with_password": "Write with password"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "dhw_circulation_state": {
@@ -310,6 +1080,16 @@
           "none": "None",
           "idle": "Idle",
           "on": "On"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "dhw_boost_pump_mode": {
@@ -318,6 +1098,16 @@
           "off": "Off",
           "low": "Low",
           "high": "High"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "active_fault": {
@@ -345,24 +1135,222 @@
           "heating_frost_protection": "Frost protection on: the heating inlet is close to freezing",
           "heating_pressure_critically_low": "Heating circuit pressure critically low",
           "unknown_code": "Unknown fault (see the fault code)"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
         }
       },
       "active_fault_code": {
-        "name": "Active fault code"
+        "name": "Active fault code",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "dhw_temp_min": {
+        "name": "Lowest hot water setpoint",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "dhw_temp_max": {
+        "name": "Highest hot water setpoint",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_stop_outdoor_temp": {
+        "name": "Heating stop outdoor temperature",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_cutoff_excess": {
+        "name": "High-temperature cut-off margin",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_cutoff_delay": {
+        "name": "High-temperature cut-off limit",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_pump_speed": {
+        "name": "Pump speed",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heat_curve_type": {
+        "name": "Heat curve type",
+        "state": {
+          "manual": "Manual",
+          "calculated": "Calculated",
+          "underfloor": "Floor heating",
+          "radiators": "Radiators"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
+      "heating_blocking_source": {
+        "name": "Heating blocked by",
+        "state": {
+          "none": "Nothing",
+          "unknown_source": "Unknown source",
+          "contact": "Contact",
+          "floor_temp": "Floor temperature",
+          "low_energy": "Low energy",
+          "air_temp": "Air temperature",
+          "dew_point": "Dew point",
+          "outdoor_temp": "Outdoor temperature",
+          "fault": "Fault",
+          "high_temp_cutoff": "High-temperature cut-off",
+          "periodic_activation": "Periodic activation",
+          "bms": "BMS",
+          "deadband": "Deadband",
+          "drying": "Drying",
+          "heating_cooling_mode": "Heating/cooling mode",
+          "insufficient_demand": "Insufficient demand",
+          "cooldown_period": "Cooldown period",
+          "source_not_released": "Heating/cooling source not released",
+          "room_mode": "Room mode",
+          "system_initializing": "System initializing",
+          "system_shutting_down": "System shutting down",
+          "no_output": "No output",
+          "first_open_activation": "First open activation",
+          "room_without_temp_source": "Room without temperature source",
+          "elements_blocked": "Heating/cooling elements blocked",
+          "unknown_code": "Unknown code"
+        },
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     },
     "switch": {
       "standby_enable": {
-        "name": "Standby"
+        "name": "Standby",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "vacation_enable": {
-        "name": "Vacation"
+        "name": "Vacation",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "dhw_block_request": {
-        "name": "Block hot water"
+        "name": "Block hot water",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       },
       "return_limiter_priority": {
-        "name": "Return limiter priority"
+        "name": "Return limiter priority",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
       }
     }
   },
@@ -370,12 +1358,23 @@
     "step": {
       "init": {
         "title": "Wavin Calefa Connect",
-        "description": "Map the unit, so that we can support a firmware or model we do not know yet, or capture what it does, to find the cause of a problem.",
+        "description": "Choose how certain a value must be to be shown, map the unit, so that we can support a firmware or model we do not know yet, or capture what it does, to find the cause of a problem.",
         "menu_options": {
+          "level": "How certain values must be",
           "map_unit": "Map the unit",
           "capture": "Capture changes (debugging)",
           "capture_clear": "Clear the captures",
           "capture_remap": "Map the unit again for capture"
+        }
+      },
+      "level": {
+        "title": "How certain values must be",
+        "description": "Choose which of the unit's values get an entity.\n\n- **Proven**: only values seen to follow a Calefa II's display, its hot water or a change of a setting.\n- **Documented**: also values named by Wavin's documentation or a report, but not yet checked against the unit. This is the default.\n- **Test**: every value, also guesses, such as the heating pump's state. They may be wrong.\n\nAn entity you leave out keeps its name and settings, and comes back when you choose a level that has it.",
+        "data": {
+          "level": "Show"
+        },
+        "data_description": {
+          "level": "Each entity's attribute Certainty says how certain its value is."
         }
       },
       "capture": {
@@ -569,6 +1568,13 @@
         "pressure": "Heating pressure",
         "thermistor": "A thermistor (T1-T7)",
         "mode": "Hot water mode"
+      }
+    },
+    "level": {
+      "options": {
+        "verified": "Proven",
+        "documented": "Documented",
+        "test": "Test"
       }
     }
   },
