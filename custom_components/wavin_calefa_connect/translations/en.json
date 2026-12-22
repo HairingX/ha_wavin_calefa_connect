@@ -370,10 +370,37 @@
     "step": {
       "init": {
         "title": "Wavin Calefa Connect",
-        "description": "Map the unit, so that we can support a firmware or model we do not know yet.",
+        "description": "Map the unit, so that we can support a firmware or model we do not know yet, or capture what it does, to find the cause of a problem.",
         "menu_options": {
-          "map_unit": "Map the unit"
+          "map_unit": "Map the unit",
+          "capture": "Capture changes (debugging)",
+          "capture_clear": "Clear the captures",
+          "capture_remap": "Map the unit again for capture"
         }
+      },
+      "capture": {
+        "title": "Capture changes (debugging)",
+        "description": "A debugging aid. While it is on, every address of the unit is read once to find its registers, which can take a long while; meanwhile the unit is read as usual. Then, each time the unit shows a fault code, an alarm or warning comes on, the heating pump changes or a setting changes, every register is read when it starts, two minutes later and when it ends, and what changed is kept. Turn it on for a week or a few, then download the diagnostics: the captures are in them. Turning it off keeps what was captured until you clear it.",
+        "data": {
+          "capture": "Capture changes",
+          "captures_per_rule": "Captures kept of each kind",
+          "capture_max_megabytes": "Largest size of all captures"
+        },
+        "data_description": {
+          "capture": "Off by default. While it is off, nothing of it runs.",
+          "captures_per_rule": "Of each kind of capture, the first 10 are always kept, and the latest up to this number. Every occurrence is counted, also those not kept.",
+          "capture_max_megabytes": "When everything captured passes this, the oldest captures are left out of what is saved and of the diagnostics; the first ones and the counts stay."
+        }
+      },
+      "capture_clear": {
+        "title": "Clear the captures",
+        "description": "Forget everything captured of this unit, with the counts. While capture is off, the map of the unit's registers is forgotten too.",
+        "submit": "Clear"
+      },
+      "capture_remap": {
+        "title": "Map the unit again for capture",
+        "description": "Read every address of the unit again to find its registers, as after a firmware update. While capture is on, it starts at once and can take a long while; while it is off, it is done the next time capture is turned on.",
+        "submit": "Map again"
       },
       "map_start": {
         "title": "Map the unit",
@@ -475,7 +502,9 @@
       "mapping_gone_test": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last test was not stored.",
       "mapping_gone_reading": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last value was not stored.",
       "mapping_gone_comments": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the comments on the last test were not stored.",
-      "mapping_gone_final": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last scan was not stored."
+      "mapping_gone_final": "Three newer mappings of this unit have been stored meanwhile, so this one is no longer kept: the last scan was not stored.",
+      "capture_cleared": "The captures of this unit are cleared.",
+      "capture_remapped": "The unit will be mapped again for capture."
     }
   },
   "selector": {

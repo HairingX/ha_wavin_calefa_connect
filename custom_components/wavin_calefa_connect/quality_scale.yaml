@@ -39,8 +39,8 @@ rules:
   action-exceptions: done
   config-entry-unloading: done
   docs-configuration-parameters:
-    status: exempt
-    comment: The options hold no settings; they only map the unit.
+    status: done
+    comment: The options' one setting, capture, is described in the README.
   docs-installation-parameters: done
   entity-unavailable: done
   integration-owner: done

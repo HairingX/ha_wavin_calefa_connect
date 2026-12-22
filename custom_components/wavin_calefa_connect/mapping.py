@@ -31,6 +31,10 @@ IDENTIFYING: frozenset[RawAddress] = frozenset(
 """The registers whose words identify the unit or its owner: the serial number (IR 15-16), the
 unit's network address (IR 17-18) and the location's name (HR 10-25)."""
 
+IDENTIFYING_KEYS: frozenset[str] = frozenset({"serial_number", "location_name"})
+"""The keys of the points whose values identify the unit or its owner; the serial number's prefix
+says only which kind of unit it is."""
+
 _LOCKS: HassKey[dict[str, asyncio.Lock]] = HassKey(f"{DOMAIN}_mapping_locks")
 """One lock per entry, so that two guides of one unit never store over each other."""
 

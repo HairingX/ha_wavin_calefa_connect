@@ -1,4 +1,4 @@
-"""Set up a Calefa, change where it is reached, and map it."""
+"""Set up a Calefa, change where it is reached, map it, and capture what it does."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from homeassistant.config_entries import (
     ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
@@ -27,7 +27,18 @@ from wavin_calefa_connect import (
     serial_number,
 )
 
-from .const import CONF_UNIT_ID, DOMAIN, MAPPING_REPORT_URL
+from .const import (
+    CAPTURE_MAX_MB,
+    CAPTURE_MAX_MB_RANGE,
+    CAPTURES_PER_RULE,
+    CAPTURES_PER_RULE_RANGE,
+    CONF_CAPTURE,
+    CONF_CAPTURE_MAX_MB,
+    CONF_CAPTURES_PER_RULE,
+    CONF_UNIT_ID,
+    DOMAIN,
+    MAPPING_REPORT_URL,
+)
 from .data import entry_title, new_client, search_port
 from .guide import (
     CONF_CHANGE,
@@ -65,6 +76,12 @@ _SELECT = cast(
 )
 _TEXT = cast(
     type[selector.Selector[selector.TextSelectorConfig]], getattr(selector, "TextSelector")
+)
+_BOOLEAN = cast(
+    type[selector.Selector[selector.BooleanSelectorConfig]], getattr(selector, "BooleanSelector")
+)
+_NUMBER = cast(
+    type[selector.Selector[selector.NumberSelectorConfig]], getattr(selector, "NumberSelector")
 )
 _MULTILINE = selector.TextSelectorConfig(multiline=True)
 
@@ -233,8 +250,33 @@ class WavinCalefaConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         return None
 
 
-class CalefaOptionsFlow(OptionsFlow):
-    """The guide that maps the unit; it changes no option.
+CAPTURE_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(CONF_CAPTURE): _BOOLEAN(selector.BooleanSelectorConfig()),
+        probatio.Required(CONF_CAPTURES_PER_RULE): _NUMBER(
+            selector.NumberSelectorConfig(
+                min=CAPTURES_PER_RULE_RANGE[0],
+                max=CAPTURES_PER_RULE_RANGE[1],
+                step=1,
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
+        probatio.Required(CONF_CAPTURE_MAX_MB): _NUMBER(
+            selector.NumberSelectorConfig(
+                min=CAPTURE_MAX_MB_RANGE[0],
+                max=CAPTURE_MAX_MB_RANGE[1],
+                step=1,
+                unit_of_measurement="MB",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
+    }
+)
+
+
+class CalefaOptionsFlow(OptionsFlowWithReload):
+    """Capture, the one option, and the guide that maps the unit; a change of the options reloads
+    the entry, which starts capture as they say.
 
     Mapping scans every address of the unit once, then, after each test the user makes on the
     unit and each value the user writes down from its display, only those that answered, and
@@ -246,8 +288,58 @@ class CalefaOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The guides offered."""
-        return self.async_show_menu(step_id="init", menu_options=["map_unit"])
+        """The guide and capture."""
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["map_unit", "capture", "capture_clear", "capture_remap"],
+        )
+
+    async def async_step_capture(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Turn capture on or off, and say how much it keeps."""
+        if user_input is not None:
+            options = {
+                **self.config_entry.options,
+                CONF_CAPTURE: bool(user_input[CONF_CAPTURE]),
+                CONF_CAPTURES_PER_RULE: int(user_input[CONF_CAPTURES_PER_RULE]),
+                CONF_CAPTURE_MAX_MB: int(user_input[CONF_CAPTURE_MAX_MB]),
+            }
+            return self.async_create_entry(data=options)
+        current = self.config_entry.options
+        return self.async_show_form(
+            step_id="capture",
+            data_schema=self.add_suggested_values_to_schema(
+                CAPTURE_SCHEMA,
+                {
+                    CONF_CAPTURE: current.get(CONF_CAPTURE, False),
+                    CONF_CAPTURES_PER_RULE: current.get(CONF_CAPTURES_PER_RULE, CAPTURES_PER_RULE),
+                    CONF_CAPTURE_MAX_MB: current.get(CONF_CAPTURE_MAX_MB, CAPTURE_MAX_MB),
+                },
+            ),
+        )
+
+    async def async_step_capture_clear(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Forget everything captured, once the user confirms it."""
+        if not self._loaded():
+            return self.async_abort(reason="not_loaded")
+        if user_input is None:
+            return self.async_show_form(step_id="capture_clear", data_schema=probatio.Schema({}))
+        self.config_entry.runtime_data.client.capture.clear()
+        return self.async_abort(reason="capture_cleared")
+
+    async def async_step_capture_remap(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Map the unit again for capture, once the user confirms it."""
+        if not self._loaded():
+            return self.async_abort(reason="not_loaded")
+        if user_input is None:
+            return self.async_show_form(step_id="capture_remap", data_schema=probatio.Schema({}))
+        self.config_entry.runtime_data.client.capture.remap()
+        return self.async_abort(reason="capture_remapped")
 
     async def async_step_map_unit(
         self, user_input: dict[str, Any] | None = None

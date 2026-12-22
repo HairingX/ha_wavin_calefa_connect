@@ -42,3 +42,30 @@ MAPPING_REPORT_URL: Final = (
 UNKNOWN_FIRMWARE_ISSUE: Final = "unknown_firmware"
 """The Repairs issue asking the owner of a unit on a firmware whose registers are not known to
 map it."""
+
+CONF_CAPTURE: Final = "capture"
+"""The option that turns capture on: what the unit's registers did when one of its capture rules
+held. A debugging aid, off by default."""
+
+CONF_CAPTURES_PER_RULE: Final = "captures_per_rule"
+"""The option of how many captures of each rule are kept."""
+
+CONF_CAPTURE_MAX_MB: Final = "capture_max_megabytes"
+"""The option of how large everything captured may grow, in megabytes."""
+
+CAPTURES_PER_RULE: Final = 50
+"""Captures of each rule kept unless the user chooses otherwise."""
+
+CAPTURES_PER_RULE_RANGE: Final = (10, 200)
+"""The captures of each rule the user may choose to keep: what the library allows."""
+
+CAPTURE_MAX_MB: Final = 10
+"""Megabytes everything captured may grow to unless the user chooses otherwise."""
+
+CAPTURE_MAX_MB_RANGE: Final = (1, 50)
+"""The megabytes the user may choose: the diagnostics hold all of it, and Home Assistant writes
+them out in one piece."""
+
+CAPTURE_SAVE_DELAY: Final = 60.0
+"""Seconds from the first change of what is captured until it is saved: every change in between
+goes into the same save, as exporting what is captured takes a moment on a full store."""
