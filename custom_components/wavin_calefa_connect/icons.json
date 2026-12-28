@@ -2,6 +2,7 @@
   "entity": {
     "binary_sensor": {
       "heating_active": { "default": "mdi:radiator" },
+      "heating_pump_running": { "default": "mdi:pump-off", "state": { "on": "mdi:pump" } },
       "dhw_circulation_pump_present": { "default": "mdi:pump" }
     },
     "number": {

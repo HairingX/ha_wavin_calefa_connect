@@ -33,7 +33,7 @@ ADMITTED = {
     "documented": {Certainty.VERIFIED, Certainty.REPORTED},
     "test": set(Certainty),
 }
-PUMP = f"sensor.{DEVICE}_pump_state_code"
+PUMP = f"sensor.{DEVICE}_pump_demand_code"
 
 
 async def _set_up(hass: HomeAssistant, entry: MockConfigEntry, options: dict[str, Any]) -> None:
@@ -111,7 +111,7 @@ async def test_an_entity_a_level_leaves_out_keeps_its_name_and_the_other_options
     assert state is None or state.state == "unavailable"
     await _choose(hass, config_entry, "test")
     state = hass.states.get(PUMP)
-    assert state is not None and (state.state, state.name) == ("0", "Wavin Calefa II My pump")
+    assert state is not None and (state.state, state.name) == ("1", "Wavin Calefa II My pump")
     await hass.config_entries.async_unload(config_entry.entry_id)
 
 
@@ -123,7 +123,7 @@ async def test_an_entity_the_unit_lacks_is_removed_at_every_level(
 ) -> None:
     await _set_up(hass, config_entry, {CONF_LEVEL: "test"})
     assert entity_registry.async_get(PUMP) is not None
-    del unit.input_registers[7705]
+    del unit.input_registers[7704]
     assert await hass.config_entries.async_reload(config_entry.entry_id)
     await hass.async_block_till_done()
     assert entity_registry.async_get(PUMP) is None

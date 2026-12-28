@@ -367,6 +367,19 @@
           }
         }
       },
+      "heating_pump_running": {
+        "name": "Heating pump",
+        "state_attributes": {
+          "certainty": {
+            "name": "Certainty",
+            "state": {
+              "verified": "Proven",
+              "reported": "Documented",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
       "dhw_circulation_pump_present": {
         "name": "Circulation pump fitted",
         "state_attributes": {
@@ -940,19 +953,6 @@
       },
       "heating_pump_demand": {
         "name": "Pump demand code",
-        "state_attributes": {
-          "certainty": {
-            "name": "Certainty",
-            "state": {
-              "verified": "Proven",
-              "reported": "Documented",
-              "inferred": "Test"
-            }
-          }
-        }
-      },
-      "heating_pump_state": {
-        "name": "Pump state code",
         "state_attributes": {
           "certainty": {
             "name": "Certainty",

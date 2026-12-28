@@ -70,6 +70,7 @@ BINARY_SENSORS: tuple[CalefaBinarySensorDescription, ...] = (
     _binary(PointKey.HEATING_INLET_FROST_PROTECTION, _PROBLEM),
     _binary(PointKey.HEATING_PRESSURE_CRITICALLY_LOW, _PROBLEM),
     _binary(PointKey.HEATING_ACTIVE, BinarySensorDeviceClass.RUNNING, diagnostic=False),
+    _binary(PointKey.HEATING_PUMP_RUNNING, BinarySensorDeviceClass.RUNNING, diagnostic=False),
     _binary(PointKey.DHW_CIRCULATION_PUMP_PRESENT, None),
     _binary(PointKey.DHW_EXCLUDE_FROM_VACATION, None),
     _binary(PointKey.DHW_EXCLUDE_FROM_STANDBY, None),

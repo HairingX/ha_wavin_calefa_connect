@@ -367,6 +367,19 @@
           }
         }
       },
+      "heating_pump_running": {
+        "name": "Pumpe til varmekredsen",
+        "state_attributes": {
+          "certainty": {
+            "name": "Sikkerhed",
+            "state": {
+              "verified": "Bevist",
+              "reported": "Dokumenteret",
+              "inferred": "Test"
+            }
+          }
+        }
+      },
       "dhw_circulation_pump_present": {
         "name": "Cirkulationspumpe monteret",
         "state_attributes": {
@@ -940,19 +953,6 @@
       },
       "heating_pump_demand": {
         "name": "Pumpebehov, kode",
-        "state_attributes": {
-          "certainty": {
-            "name": "Sikkerhed",
-            "state": {
-              "verified": "Bevist",
-              "reported": "Dokumenteret",
-              "inferred": "Test"
-            }
-          }
-        }
-      },
-      "heating_pump_state": {
-        "name": "Pumpetilstand, kode",
         "state_attributes": {
           "certainty": {
             "name": "Sikkerhed",
