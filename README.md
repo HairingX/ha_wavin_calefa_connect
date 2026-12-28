@@ -135,7 +135,7 @@ Connect > Configure > **How certain values must be** chooses what you get:
 |---|---|
 | Proven | only values seen to follow a unit: its display, its hot water or a change of a setting |
 | Documented (default) | also values Wavin's documentation or a report names, not yet checked against a unit |
-| Test | also guesses: the heating pump's demand, state and speed; the return limiter's mode and minimum; the boost pump; and what hot water is excluded from, which the sources name in opposite ways |
+| Test | also guesses: the heating pump's demand and speed; the return limiter's mode and minimum; the boost pump; and what hot water is excluded from, which the sources name in opposite ways |
 
 An alarm is proven once it has been seen on while its fault showed, so *Proven* leaves most
 alarms out, and does not look for [unknown faults](#unknown-faults). An entity your choice leaves
@@ -265,9 +265,9 @@ captured may grow (1-20 MB, 10 by default). While it is off, nothing of it runs.
 - When it is turned on, every address of the unit is read once, to find the registers it has;
   that can take a long while, and the unit is read as usual meanwhile.
 - Then the integration watches the values it reads anyway. Each time the display shows a fault
-  code, an alarm or warning comes on, the heating pump or what it is asked for changes, input
-  register 7705 (guessed to be the pump's state) changes, or a setting changes, every register is
-  read: when it starts, two minutes later, and when it ends. What changed is kept.
+  code, an alarm or warning comes on, the heating pump starts or stops, what it is asked for changes,
+  or a setting changes, every register is read: when it starts, two minutes later, and when it
+  ends. What changed is kept.
 - Of each kind, the first 10 captures are kept, and the latest up to the number chosen. Every
   occurrence is counted, also those not kept. When everything passes the size chosen, the oldest
   captures are left out of what is saved and of the diagnostics.

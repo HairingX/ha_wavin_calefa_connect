@@ -167,7 +167,6 @@ SENSORS: tuple[CalefaSensorDescription, ...] = (
     _reading(PointKey.RETURN_LIMITER_MAX_GAIN, None, diagnostic=True, enabled=False),
     _code(PointKey.RETURN_LIMITER_MODE),
     _code(PointKey.HEATING_PUMP_DEMAND),
-    _code(PointKey.HEATING_PUMP_STATE),
     _reading(PointKey.HEATING_PUMP_SPEED, None, diagnostic=True),
     # The thermistor inputs, most of which the named temperatures above also read
     _reading(PointKey.THERMISTOR_T1_TEMP, _TEMPERATURE, diagnostic=True, enabled=False),

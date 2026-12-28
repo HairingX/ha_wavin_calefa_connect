@@ -141,6 +141,19 @@ async def test_a_state_shows_by_its_name(
     assert state.state == str(state.state).lower() and not state.state.isdigit()
 
 
+async def test_the_heating_pump_is_on_while_it_runs_and_proven(
+    hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice, clock: FakeClock
+) -> None:
+    pump = f"binary_sensor.{DEVICE}_heating_pump"
+    for raw, expected in ((1, "on"), (0, "off"), (255, STATE_UNKNOWN)):
+        unit.input_registers[7705] = raw
+        await _poll(hass, loaded, clock)
+        assert _state(hass, pump) == expected
+    state = hass.states.get(pump)
+    assert state is not None
+    assert (state.attributes["device_class"], state.attributes["certainty"]) == ("running", "verified")
+
+
 async def test_no_reading_shows_as_unknown(
     hass: HomeAssistant, loaded: CalefaData, unit: SimulatedModbusDevice, clock: FakeClock
 ) -> None:
